@@ -327,6 +327,24 @@ main()
 		ln -sf /lib/systemd/system/phytium-tee-supplicant.service $RFSDIR/etc/systemd/system/sysinit.target.wants/phytium-tee-supplicant.service
 	fi
 
+	if grep -Eq "^BR2_PACKAGE_XENOMAI=y$" ${BR2_CONFIG}; then
+		make xenomai-rebuild ${O:+O=$O}
+	fi
+
+	if grep -Eq "^BR2_PACKAGE_IGH_ETHERCAT=y$" ${BR2_CONFIG}; then
+		make igh-ethercat-rebuild ${O:+O=$O}
+	fi
+
+	if grep -Eq "^BR2_PACKAGE_OPEN62541=y$" ${BR2_CONFIG}; then
+		make open62541-rebuild ${O:+O=$O}
+	fi
+
+	# change the priority order of the shared library directories
+	sed -i '1 i /usr/local/lib' $1/etc/ld.so.conf
+	sudo chroot $1 ldconfig
+	sudo chown -R $USER:$GROUPS $1/etc/ld.so.cache
+	sudo chown -R $USER:$GROUPS $1/var/cache/ldconfig/aux-cache
+
 	exit $?
 }
 

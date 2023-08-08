@@ -13,6 +13,15 @@ config BR2_PACKAGE_VPU_LIB_CPU_MODEL
         help
           This is a comment that defines the cpu model, and the supported value is "d2000".
 
+config BR2_PACKAGE_VPU_LIB_CUSTOM_TARBALL
+        bool "Custom tarball"
+        help
+          This option allows to specify a URL pointing to a vpu-lib tarball.
+
+config BR2_PACKAGE_VPU_LIB_CUSTOM_TARBALL_LOCATION
+        string "URL of custom vpu-lib tarball"
+        depends on BR2_PACKAGE_VPU_LIB_CUSTOM_TARBALL
+
 config BR2_PACKAGE_VPU_LIB_FIRMWARE
         bool "vpu-lib firmware"
         help

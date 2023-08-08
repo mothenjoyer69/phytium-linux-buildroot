@@ -4,10 +4,12 @@
 #
 ################################################################################
 
-XORG_ROGUE_UMLIBS_VERSION = 1932ace1db48c4301fcc1dd21e7b08c8e09be1c4
+XORG_ROGUE_UMLIBS_VERSION = 6cd4ee6f949bb2622a19f46ae3faccca4f9a0b89
 XORG_ROGUE_UMLIBS_CUSTOM_REPO_URL = https://gitee.com/phytium_embedded/phytium-rogue-umlibs.git
 XORG_ROGUE_UMLIBS_SITE = $(call qstrip,$(XORG_ROGUE_UMLIBS_CUSTOM_REPO_URL))
 XORG_ROGUE_UMLIBS_SITE_METHOD = git
+XORG_ROGUE_UMLIBS_INSTALL_STAGING = YES
+XORG_ROGUE_UMLIBS_PROVIDES = libegl libgles libgbm
 
 define XORG_ROGUE_UMLIBS_BUILD_CMDS
         $(TARGET_MAKE_ENV) $(MAKE) -C $(@D) all
@@ -22,5 +24,9 @@ define XORG_ROGUE_UMLIBS_INSTALL_TARGET_CMDS
         $(TARGET_MAKE_ENV) $(MAKE) -C $(@D) install DESTDIR=$(TARGET_DIR) WINDOW_SYSTEM=xorg
 endef
 endif
+
+define XORG_ROGUE_UMLIBS_INSTALL_STAGING_CMDS
+        $(TARGET_MAKE_ENV) $(MAKE) -C $(@D) install DESTDIR=$(STAGING_DIR) WINDOW_SYSTEM=xorg
+endef
 
 $(eval $(generic-package))
