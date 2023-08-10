@@ -329,6 +329,34 @@ main()
 		ln -sf /lib/systemd/system/phytium-tee-supplicant.service $RFSDIR/etc/systemd/system/sysinit.target.wants/phytium-tee-supplicant.service
 	fi
 
+	if grep -Eq "^BR2_PACKAGE_QT5BASE=y$" ${BR2_CONFIG}; then
+		make pcre2-rebuild ${O:+O=$O}
+		make qt5base-rebuild ${O:+O=$O}
+	fi
+
+	if grep -Eq "^BR2_PACKAGE_QT5DECLARATIVE=y$" ${BR2_CONFIG}; then
+		make qt5declarative-rebuild ${O:+O=$O}
+	fi
+
+	if grep -Eq "^BR2_PACKAGE_QT53D=y$" ${BR2_CONFIG}; then
+		make qt53d-rebuild ${O:+O=$O}
+	fi
+
+	if grep -Eq "^BR2_PACKAGE_JAILHOUSE=y$" ${BR2_CONFIG}; then
+		make jailhouse-rebuild ${O:+O=$O}
+	fi
+
+	if grep -Eq "^BR2_PACKAGE_PYTHON3=y$" ${BR2_CONFIG}; then
+		make libffi-rebuild ${O:+O=$O}
+		make python3-rebuild ${O:+O=$O}
+	fi
+
+	# change the priority order of the shared library directories
+	sed -i '1 i /usr/local/lib' $1/etc/ld.so.conf
+	sudo chroot $1 ldconfig
+	sudo chown -R $USER:$GROUPS $1/etc/ld.so.cache
+	sudo chown -R $USER:$GROUPS $1/var/cache/ldconfig/aux-cache
+
 	exit $?
 }
 

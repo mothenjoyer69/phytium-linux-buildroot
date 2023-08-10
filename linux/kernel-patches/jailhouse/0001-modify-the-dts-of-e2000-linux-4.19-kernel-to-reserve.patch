@@ -1,0 +1,42 @@
+From 1cfc4bafbb86449d20565bac2ccd5ec401a15d55 Mon Sep 17 00:00:00 2001
+From: weishanshan1084 <weishanshan1084@phytium.com.cn>
+Date: Thu, 13 Jul 2023 07:15:58 +0000
+Subject: [PATCH] modify the dts of e2000 linux-4.19 kernel to reserve memory
+ for jailhouse.
+
+Signed-off-by: weishanshan1084 <weishanshan1084@phytium.com.cn>
+---
+ arch/arm64/boot/dts/phytium/pe2204.dtsi | 11 ++++++++---
+ 1 file changed, 8 insertions(+), 3 deletions(-)
+
+diff --git a/arch/arm64/boot/dts/phytium/pe2204.dtsi b/arch/arm64/boot/dts/phytium/pe2204.dtsi
+index 950a35b64..574c9653d 100644
+--- a/arch/arm64/boot/dts/phytium/pe2204.dtsi
++++ b/arch/arm64/boot/dts/phytium/pe2204.dtsi
+@@ -15,15 +15,20 @@
+ 		#size-cells = <0x2>;
+ 		ranges;
+ 
+-		reserved0: reserved@0 {
++		rproc: rproc@0x2110100000 {
+ 			no-map;
+-			reg = <0x0 0xb0100000 0x0 0x19900000>;
++			reg = <0x21 0x10100000 0x0 0x19900000>;
+ 		};
++
++		jailhouse@b0000000 {
++			reg = <0x00000000 0xb0000000 0x00000000 0x10000000>;
++			no-map;
++	    };
+ 	};
+ 
+ 	remoteproc: remoteproc@0 {
+ 		compatible = "phytium,rproc";
+-		memory-region = <&reserved0>;
++		memory-region = <&rproc>;
+ 		status = "disabled";
+ 	};
+ 
+-- 
+2.25.1
+
