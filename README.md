@@ -499,4 +499,8 @@ make linux-dirclean
 make
 ```
 
-5、关于e2000 vpu的包请咨询飞腾技术支持或FAE。  
+5. 关于e2000 vpu的包请咨询飞腾技术支持或FAE。  
+
+6. 在ubuntu或debian上安装完cpufreq-utils，CPU调频模式不再是performance。  
+安装了cpufreq-utils以后，会同时安装一个/etc/init.d/cpufrequtils脚本，这个脚本在启动后会将cpufreq的模式设置为ondemand动态调频。
+可以把这个脚本改一下：将ENABLE改为false，便不会修改cpufreq策略，或者将GOVERNOR=“performance”。  
