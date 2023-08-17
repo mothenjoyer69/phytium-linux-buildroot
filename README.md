@@ -50,6 +50,8 @@ phytium_d2000_debian_defconfig      - Build for phytium_d2000_debian
 phytium_d2000_debian_desktop_defconfig - Build for phytium_d2000_debian_desktop
 phytium_d2000_defconfig             - Build for phytium_d2000
 phytium_d2000_ubuntu_defconfig      - Build for phytium_d2000_ubuntu
+phytium_d2000_ubuntu_desktop_defconfig - Build for phytium_d2000_ubuntu_desktop
+phytium_d2000_ubuntu_qt5_defconfig  - Build for phytium_d2000_ubuntu_qt5
 phytium_e2000_debian_defconfig      - Build for phytium_e2000_debian
 phytium_e2000_debian_desktop_defconfig - Build for phytium_e2000_debian_desktop
 phytium_e2000_defconfig             - Build for phytium_e2000
@@ -178,7 +180,7 @@ linux-loader.bin安装到/usr/local/libexec/jailhouse；jailhouse和ivshmem-demo
 python helper脚本安装到/usr/local/libexec/jailhouse；jailhouse-config-collect.tmpl和root-cell-config.c.tmpl
 安装到/usr/local/share/jailhouse；jailhouse-completion.bash安装到/usr/share/bash-completion/completions/并改名为jailhouse；
 另外，还将configs/*/*.cell安装到/etc/jailhouse；inmates/demos/*/*.bin安装到/usr/local/libexec/jailhouse/demos；
-pyjailhouse安装到/usr/lib/python3.10/site-packages。  
+pyjailhouse安装到/usr/local/lib/python3.8/dist-packages。
 ```
 关于jailhouse的使用方法等更多信息，请参考`https://gitee.com/phytium_embedded/phytium-jailhouse/blob/master/Readme.md`  
 
@@ -220,6 +222,7 @@ $ make
 其中`phytium_d2000_xxx_defconfig`为以下文件系统之一：
 ```
 phytium_d2000_ubuntu_defconfig
+phytium_d2000_ubuntu_desktop_defconfig
 phytium_d2000_defconfig
 phytium_d2000_debian_defconfig
 phytium_d2000_debian_desktop_defconfig
@@ -292,7 +295,8 @@ U盘：
 
 ### 使用U-Boot启动文件系统（使用e2000 img 镜像）
 （1）将e2000 img 镜像（disk.img）写入SATA盘或U盘：  
-`$ sudo dd if=xxx/phytium-linux-buildroot/output/images/disk.img of=/dev/sdb bs=1M` 
+`$ sudo dd if=xxx/phytium-linux-buildroot/output/images/disk.img of=/dev/sdb bs=1M`  
+`$ sync`  
 
 （2）SATA盘或U盘接到开发板，启动开发板电源，串口输出U-Boot命令行，设置U-Boot环境变量，启动文件系统  
 SATA盘：  
@@ -355,44 +359,33 @@ U盘：
 ```
 
 # ubuntu系统安装桌面
-## e2000 ubuntu系统安装桌面
-`phytium_e2000_ubuntu_desktop_defconfig`默认安装了xfce桌面，配置并编译它就可以获得带xfce桌面的
-ubuntu系统。如果需要在开发板上安装其他桌面，重新配置并编译`phytium_e2000_ubuntu_defconfig`，
-然后在开发板启动这个不带桌面的ubuntu系统：  
-### 登录  
+`phytium_e2000_ubuntu_desktop_defconfig`和`phytium_d2000_ubuntu_desktop_defconfig`默认安装了xfce桌面，配置并编译它就可以获得带
+xfce桌面的ubuntu系统。如果需要在开发板上安装其他桌面，重新配置并编译`phytium_e2000_ubuntu_defconfig`或`phytium_d2000_ubuntu_defconfig`，
+然后在开发板启动这个不带桌面的ubuntu系统。  
+## 登录  
 ubuntu系统包含了超级用户root，和一个普通用户user，密码和用户名相同。   
-### 动态获取 IP 地址 
+## 动态获取 IP 地址 
 ```
 $ sudo dhclient
 $ ping www.baidu.com
 ```
-### 安装桌面
-#### 安装GNOME桌面
+## 安装桌面
+### 安装GNOME桌面
 ```
 $ sudo apt update
 $ sudo apt -y install ubuntu-gnome-desktop
 ```
-#### 安装KDE桌面
+### 安装KDE桌面
 ```
 $ sudo apt update
 $ sudo apt -y install kubuntu-desktop
 ```
-
-#### 安装XFCE桌面
+### 安装XFCE桌面
 ```
 $ sudo apt update
 $ sudo apt -y install xfce4 xfce4-terminal
 在安装过程中，它会要求你选择显示管理器是gdm3还是lightdm，这里选择的是lightdm。  
 安装完成后重启系统，在图形登录界面点击用户名右边的ubuntu logo按钮，选择桌面环境为“Xfce Session”，输入密码登录。
-```
-
-## d2000 ubuntu系统安装桌面
-`phytium_d2000_ubuntu_defconfig`默认不安装桌面，如果需要安装桌面：  
-（1）编辑`phytium_d2000_ubuntu_defconfig`，将`#BR2_PACKAGE_ROOTFS_DESKTOP=y`取消注释  
-（2）重新配置并编译`phytium_d2000_ubuntu_defconfig`  
-```
-$ make phytium_d2000_ubuntu_defconfig
-$ make
 ```
 
 # ubuntu及debian系统支持linux-headers

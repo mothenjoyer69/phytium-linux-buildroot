@@ -346,11 +346,6 @@ main()
 		make jailhouse-rebuild ${O:+O=$O}
 	fi
 
-	if grep -Eq "^BR2_PACKAGE_PYTHON3=y$" ${BR2_CONFIG}; then
-		make libffi-rebuild ${O:+O=$O}
-		make python3-rebuild ${O:+O=$O}
-	fi
-
 	# change the priority order of the shared library directories
 	sed -i '1 i /usr/local/lib' $1/etc/ld.so.conf
 	sudo chroot $1 ldconfig
