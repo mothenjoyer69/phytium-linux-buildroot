@@ -170,6 +170,8 @@ plat_name()
 		echo "D2000"
 	elif grep -Eq "^BR2_TARGET_GENERIC_HOSTNAME=\"E2000\"$" ${BR2_CONFIG}; then
 		echo "E2000"
+	elif grep -Eq "^BR2_TARGET_GENERIC_HOSTNAME=\"phytiumpi\"$" ${BR2_CONFIG}; then
+		echo "phytiumpi"
 	fi
 }
 
@@ -316,6 +318,10 @@ main()
 	if grep -Eq "^BR2_PACKAGE_VPU_LIB=y$" ${BR2_CONFIG}; then
                 make vpu-lib-rebuild ${O:+O=$O}
         fi
+
+	if grep -Eq "^BR2_PACKAGE_PHYTIUM_TOOLS=y$" ${BR2_CONFIG}; then
+		make phytium-tools-rebuild ${O:+O=$O}
+	fi
 
 	if grep -Eq "^BR2_PACKAGE_FFMPEG=y$" ${BR2_CONFIG}; then
                 make ffmpeg-rebuild ${O:+O=$O}

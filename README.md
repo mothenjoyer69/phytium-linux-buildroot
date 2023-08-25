@@ -58,6 +58,8 @@ phytium_e2000_defconfig             - Build for phytium_e2000
 phytium_e2000_ubuntu_defconfig      - Build for phytium_e2000_ubuntu
 phytium_e2000_ubuntu_desktop_defconfig - Build for phytium_e2000_ubuntu_desktop
 phytium_initrd_defconfig            - Build for phytium_initrd
+phytiumpi_defconfig                 - Build for phytiumpi
+phytiumpi_ubuntu_desktop_defconfig  - Build for phytiumpi_ubuntu_desktop
 ```
 
 # 编译文件系统
