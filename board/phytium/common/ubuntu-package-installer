@@ -82,7 +82,7 @@ do_distrorfs_second_stage() {
 	echo 'user-session=xfce'  >> /etc/lightdm/lightdm.conf
 
     fi
-    if [ $5 = E2000 ]; then
+    if [ $5 = E2000 ] || [ $5 = phytiumpi ]; then
 	echo 'defaults.pcm.!card phytiumpe220xi2'  >> /etc/asound.conf
 	echo 'defaults.ctl.!card phytiumpe220xi2'  >> /etc/asound.conf
     fi
