@@ -190,6 +190,7 @@ full_rtf()
 }
 
 deploy_kernel_headers_510 () {
+	topdir=$(pwd)
 	pdir=$1
 	version=$2
 	srctree=$pdir/lib/modules/$version/source
@@ -226,8 +227,7 @@ deploy_kernel_headers_510 () {
 	# copy .config manually to be where it's expected to be
 	cp .config $destdir/.config
 	find $destdir -name "*.o" -type f -exec rm -rf {} \;
-	cd $pdir
-	cd ../..
+	cd $topdir
 	# cp -r board/phytium/common/linux-5.10/scripts $destdir
 
 	rm -rf $srctree
@@ -236,6 +236,7 @@ deploy_kernel_headers_510 () {
 }
 
 deploy_kernel_headers_419 () {
+	topdir=$(pwd)
 	pdir=$1
 	version=$2
 	srctree=$pdir/lib/modules/$version/source
@@ -262,8 +263,7 @@ deploy_kernel_headers_419 () {
 	(cd $srctree; cp --parents tools/include/tools/be_byteshift.h $destdir)
 	(cd $srctree; cp --parents tools/include/tools/le_byteshift.h $destdir)
 	find $destdir -name "*.o" -type f -exec rm -rf {} \;
-	cd $pdir
-	cd ../..
+	cd $topdir
 	# cp -r board/phytium/common/linux-4.19/scripts $destdir
 	rm -rf "$objtree/debian"
 
