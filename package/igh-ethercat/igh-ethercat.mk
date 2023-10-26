@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-IGH_ETHERCAT_VERSION = stable-1.5-rt_2023-v1.0-GA
+IGH_ETHERCAT_VERSION = stable-1.5-rt_v1.1
 IGH_ETHERCAT_SITE = https://gitee.com/phytium_embedded/ether-cat.git
 IGH_ETHERCAT_SITE_METHOD = git
 IGH_ETHERCAT_AUTORECONF = YES

@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-XORG_ROGUE_UMLIBS_VERSION = 6cd4ee6f949bb2622a19f46ae3faccca4f9a0b89
+XORG_ROGUE_UMLIBS_VERSION = 4f42d33527728c294662010908187c04fac320ea
 XORG_ROGUE_UMLIBS_CUSTOM_REPO_URL = https://gitee.com/phytium_embedded/phytium-rogue-umlibs.git
 XORG_ROGUE_UMLIBS_SITE = $(call qstrip,$(XORG_ROGUE_UMLIBS_CUSTOM_REPO_URL))
 XORG_ROGUE_UMLIBS_SITE_METHOD = git

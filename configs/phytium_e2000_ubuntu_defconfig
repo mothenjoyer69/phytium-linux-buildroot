@@ -10,15 +10,12 @@ BR2_ROOTFS_POST_IMAGE_SCRIPT="board/phytium/post-image.sh support/scripts/genima
 BR2_ROOTFS_POST_SCRIPT_ARGS="-c board/phytium/genimage-e2000.cfg"
 
 # custom skeleton
-BR2_ROOTFS_SKELETON_UBUNTU=y
 BR2_ROOTFS_SKELETON_CUSTOM=y
-BR2_ROOTFS_SKELETON_CUSTOM_SITE="http://cdimage.ubuntu.com/ubuntu-base/releases/20.04.4/release"
-BR2_ROOTFS_SKELETON_CUSTOM_SOURCE="ubuntu-base-20.04.1-base-arm64.tar.gz"
-BR2_ROOTFS_SKELETON_CUSTOM_SITE_METHOD="wget"
-BR2_ROOTFS_SKELETON_CUSTOM_EXTRACT="tar zxvf"
-BR2_ROOTFS_SKELETON_CUSTOM_EXTRACT_IGNORE_ERROR=y
-BR2_ROOTFS_POST_BUILD_SCRIPT="board/phytium/common/post-custom-skeleton-ubuntu-base-20.04.sh"
+BR2_ROOTFS_SKELETON_UBUNTU=y
+BR2_ROOTFS_POST_CUSTOM_SKELETON_SCRIPT="board/phytium/common/post-custom-skeleton-ubuntu-20.04.sh"
+BR2_ROOTFS_POST_BUILD_SCRIPT="board/phytium/common/post-build.sh"
 BR2_INIT_NONE=y
+BR2_ENABLE_LOCALE_PURGE=n
 BR2_ROOTFS_CHOWN=y
 
 # Hostname and issue
@@ -39,7 +36,7 @@ BR2_LINUX_KERNEL=y
 BR2_LINUX_KERNEL_CUSTOM_GIT=y
 BR2_LINUX_KERNEL_CUSTOM_REPO_URL="https://gitee.com/phytium_embedded/phytium-linux-kernel.git"
 # kernel 5.10
-BR2_LINUX_KERNEL_CUSTOM_REPO_VERSION="kernel_5.10_2023-v1.0-GA"
+BR2_LINUX_KERNEL_CUSTOM_REPO_VERSION="kernel_5.10-v1.1"
 BR2_LINUX_KERNEL_INTREE_DTS_NAME="phytium/e2000d-demo-board phytium/e2000d-miniitx-board phytium/e2000d-power-board phytium/e2000q-come-board  phytium/e2000q-demo-board phytium/e2000q-edu-board  phytium/e2000q-hanwei-board phytium/e2000q-miniitx-board phytium/e2000q-vpx-board phytium/e2000s-demo-board"
 BR2_LINUX_KERNEL_DTS_SUPPORT=y
 BR2_LINUX_KERNEL_DEFCONFIG="phytium"

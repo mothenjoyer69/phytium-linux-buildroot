@@ -57,10 +57,10 @@ do_distrorfs_second_stage() {
 
     echo installed additional packages.
     if [ $6 = desktop ]; then
-	for pkg in task-xfce-desktop ; do
+	for pkg in task-xfce-desktop ukui-greeter; do
                 DEBIAN_FRONTEND=noninteractive apt -y install $pkg || true
 	done
-    	if [ $5 = D2000 ]; then 
+    	if [ $5 = phytiumX100 ]; then 
         	mkdir -p /usr/local/var/log
 		sed -i '1 a /usr/local/lib' /etc/ld.so.conf.d/aarch64-linux-gnu.conf
 		ldconfig
@@ -73,9 +73,15 @@ do_distrorfs_second_stage() {
 	fi
 	usermod -a -G video,render,audio user
 
+	ln -sf /lib/systemd/system/lightdm.service /etc/systemd/system/display-manager.service
+	sed -i "s/gdm3/lightdm/" /etc/X11/default-display-manager
+	echo '[SeatDefaults]'  >> /etc/lightdm/lightdm.conf
+	echo 'greeter-session=ukui-greeter'  >> /etc/lightdm/lightdm.conf
+	echo 'user-session=xfce'  >> /etc/lightdm/lightdm.conf
+
     fi
 
-    if [ $5 = E2000 ]; then
+    if [ $5 = phytium ]; then
                 echo 'defaults.pcm.!card phytiumpe220xi2'  >> /etc/asound.conf
                 echo 'defaults.ctl.!card phytiumpe220xi2'  >> /etc/asound.conf
 		echo 'default-sink = alsa_output.platform-sound.stereo-fallback' >> /etc/pulse/client.conf
