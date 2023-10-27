@@ -15,7 +15,6 @@ do_distrorfs_second_stage() {
     echo "4." $4
     echo "5." $5
     echo "6." $6
-    echo "7." $7
     if [ ! -d /home/user ]; then
     	useradd -m -d /home/user -s /bin/bash user
     	gpasswd -a user sudo
@@ -59,10 +58,10 @@ do_distrorfs_second_stage() {
 
     echo installed additional packages.
     if [ $6 = desktop ]; then
-	for pkg in xfce4 slick-greeter firefox; do
+	for pkg in xfce4 ukui-greeter firefox; do
                 DEBIAN_FRONTEND=noninteractive apt -y install $pkg || true
 	done
-    	if [ $5 = D2000 ]; then 
+    	if [ $5 = phytiumX100 ]; then 
         	mkdir -p /usr/local/var/log
 		sed -i '1 a /usr/local/lib' /etc/ld.so.conf.d/aarch64-linux-gnu.conf
 		ldconfig
@@ -78,11 +77,11 @@ do_distrorfs_second_stage() {
 	ln -sf /lib/systemd/system/lightdm.service /etc/systemd/system/display-manager.service
 	sed -i "s/gdm3/lightdm/" /etc/X11/default-display-manager
 	echo '[SeatDefaults]'  >> /etc/lightdm/lightdm.conf
-	echo 'greeter-session=slick-greeter'  >> /etc/lightdm/lightdm.conf
+	echo 'greeter-session=ukui-greeter'  >> /etc/lightdm/lightdm.conf
 	echo 'user-session=xfce'  >> /etc/lightdm/lightdm.conf
 
     fi
-    if [ $5 = E2000 ] || [ $5 = phytiumpi ]; then
+    if [ $5 = phytium ]; then
 	echo 'defaults.pcm.!card phytiumpe220xi2'  >> /etc/asound.conf
 	echo 'defaults.ctl.!card phytiumpe220xi2'  >> /etc/asound.conf
     fi
@@ -124,5 +123,5 @@ do_distrorfs_second_stage() {
     rm -f packagelist
 }
 
-do_distrorfs_second_stage $1 $2 $3 $4 $5 $6 $7
+do_distrorfs_second_stage $1 $2 $3 $4 $5 $6
 # end second stage installing
