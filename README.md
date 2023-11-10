@@ -249,6 +249,24 @@ qt5相关的文件被安装到根文件系统的/usr目录：
 `./support/kconfig/merge_config.sh configs/phytium_d2000_ubuntu_defconfig configs/phytium_d2000_jailhouse.config`  
 其余步骤与为e2000编译jailhouse的步骤相同。  
 
+### 更换文件系统的linux内核版本
+defconfig中的内核版本默认是linux 4.19。我们支持在编译文件系统时将内核版本更换为linux 5.10，linux 5.10 rt，linux 4.19 rt。
+各自的内核需要向技术支持人员获取，并重新命名，参考linux 4.19的做法  
+更换内核版本的操作步骤为：  
+（1）使用phytium_d2000_xxx_defconfig作为基础配置项，合并支持其他内核版本的配置：  
+`$ ./support/kconfig/merge_config.sh configs/phytium_d2000_xxx_defconfig configs/phytium_d2000_linux_xxx.config`  
+其中`configs/phytium_d2000_linux_xxx.config`为以下配置片段文件之一：
+```
+configs/phytium_d2000_linux_5.10.config
+configs/phytium_d2000_linux_5.10_rt.config
+configs/phytium_d2000_linux_4.19_rt.config
+```
+这三个文件分别对应于linux 5.10，linux 5.10 rt，linux 4.19 rt内核。  
+（2）编译  
+`$ make`  
+（3）镜像的输出位置  
+生成的根文件系统、内核、d2000 img 镜像位于output/images目录。
+
 ## 为phytiumpi编译SD卡镜像
 （1）加载defconfig   
 `$ make phytiumpi_xxx_defconfig`  
