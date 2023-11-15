@@ -188,6 +188,7 @@ pyjailhouse安装到/usr/local/lib/python3.8/dist-packages。
 关于jailhouse的使用方法等更多信息，请参考`https://gitee.com/phytium_embedded/phytium-jailhouse/blob/master/Readme.md`  
 
 ## 为D2000编译文件系统
+`D2000 内核不开源，请联系相关的飞腾FAE，技术支持获取。`
 与“为E2000编译文件系统”相比，“为D2000编译文件系统”还需要“准备内核源码”和“编译initrd”。  
 ### 准备内核源码
 （1）在phytium-linux-buildroot的根目录下创建files目录，将内核源码拷贝到files目录并根据内核版本进行重命名，比如linux-4.19.tar.gz  
