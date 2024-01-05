@@ -37,9 +37,12 @@ deploy_kernel_headers_510 () {
 
 	# copy .config manually to be where it's expected to be
 	cp .config $destdir/.config
+	# used to build dma
+	cp drivers/dma/dmaengine.h $1/usr/include
+	cp drivers/dma/virt-dma.h $1/usr/include
 	find $destdir -name "*.o" -type f -exec rm -rf {} \;
 	cd $topdir
-	# cp -r board/phytium/common/linux-5.10/scripts $destdir
+	cp -r board/phytium/common/linux-5.10/scripts $destdir
 
 	rm -rf $srctree
 	rm -rf $objtree
@@ -73,9 +76,11 @@ deploy_kernel_headers_419 () {
 	(cd $objtree; cp .config $destdir/.config) # copy .config manually to be where it's expected to be
 	(cd $srctree; cp --parents tools/include/tools/be_byteshift.h $destdir)
 	(cd $srctree; cp --parents tools/include/tools/le_byteshift.h $destdir)
+	(cd $srctree; cp drivers/dma/dmaengine.h $1/usr/include) # used to build dma
+	(cd $srctree; cp drivers/dma/virt-dma.h $1/usr/include)
 	find $destdir -name "*.o" -type f -exec rm -rf {} \;
 	cd $topdir
-	# cp -r board/phytium/common/linux-4.19/scripts $destdir
+	cp -r board/phytium/common/linux-4.19/scripts $destdir
 	rm -rf "$objtree/debian"
 
 	rm -rf $srctree
@@ -93,12 +98,12 @@ main()
 
 	KERNELVERSION=`ls $1/lib/modules`
 	if grep -Eq "^BR2_ROOTFS_LINUX_HEADERS=y$" ${BR2_CONFIG} && [ -L $1/lib/modules/${KERNELVERSION}/source ]; then
-		if [[ ${KERNELVERSION} = 5.10* ]];then
+		if [[ ${KERNELVERSION} = 5.10* || ${KERNELVERSION} = 5.15* ]];then
 			deploy_kernel_headers_510 $1 ${KERNELVERSION}
 		elif [[ ${KERNELVERSION} = 4.19* ]];then
 			deploy_kernel_headers_419 $1 ${KERNELVERSION}
 		else
-			echo "error: linux kernel version is neither 4.19 nor 5.10."
+			echo "error: linux kernel version is not 4.19, 5.10, or 5.15."
 		fi
 	fi
 
