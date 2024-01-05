@@ -15,7 +15,3 @@ BR2_TOOLCHAIN_EXTERNAL=y
 #eudev support
 BR2_ROOTFS_DEVICE_CREATION_DYNAMIC_EUDEV=y
 BR2_ROOTFS_OVERLAY="board/phytium/common/busybox_initrd_overlay"
-
-# xorg-rogue-umlibs firmware
-BR2_PACKAGE_XORG_ROGUE_UMLIBS=y
-BR2_PACKAGE_XORG_ROGUE_UMLIBS_FIRMWARE=y

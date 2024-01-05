@@ -1,10 +1,10 @@
 # phytium-linux-buildroot
 Buildroot是一种简单、高效且易于使用的工具，可以通过交叉编译生成嵌入式Linux系统。Buildroot的用户手册位于docs/manual/manual.pdf。  
-phytium-linux-buildroot基于Buildroot，适配了飞腾E2000、D2000开发板，支持ubuntu文件系统、debian文件系统、initrd文件系统、buildroot最小文件系统的编译。
+phytium-linux-buildroot基于Buildroot，适配了飞腾嵌入式CPU、桌面CPU相关开发板，支持ubuntu文件系统、debian文件系统、initrd文件系统、基于busybox最小文件系统的编译。
 
 # 开发环境
 ## 系统要求
-Buildroot被设计为在Linux系统上运行，我们只支持在ubuntu20.04、ubuntu22.04、debian11这三种主机系统上运行phytium-linux-buildroot，不支持其他系统。
+Buildroot被设计为在x86 Linux系统上运行，我们只支持在ubuntu20.04、ubuntu22.04、debian11这三种x86主机上运行phytium-linux-buildroot，不支持其他系统。
 首先，Buildroot需要主机系统上安装如下Linux程序，请检查是否已安装：
 ```
 • Build tools:
@@ -38,8 +38,11 @@ Buildroot被设计为在Linux系统上运行，我们只支持在ubuntu20.04、u
 ## 下载phytium-linux-buildroot
 `$ git clone https://gitee.com/phytium_embedded/phytium-linux-buildroot.git`
 
-# 查看支持的defconfig
+# 默认配置文件和扩展配置文件
 为飞腾CPU平台构建的文件系统的配置文件位于configs目录。  
+其中，以defconfig结尾的为默认配置文件，以config结尾的为扩展配置文件。  
+defconfig可以和config文件进行组合，用以扩展特定的功能，但要注意不能随意组合。  
+## defconfig
 在phytium-linux-buildroot根目录下执行`$ make list-defconfigs`，返回configs目录中的defconfig配置文件。  
 ```
 $ cd xxx/phytium-linux-buildroot
@@ -47,77 +50,108 @@ $ make list-defconfigs
 ```
 其中以phytium开头的为飞腾相关的defconfig配置文件，包含：  
 ```
-phytium_d2000_debian_defconfig      - Build for phytium_d2000_debian
-phytium_d2000_debian_desktop_defconfig - Build for phytium_d2000_debian_desktop
-phytium_d2000_defconfig             - Build for phytium_d2000
-phytium_d2000_ubuntu_defconfig      - Build for phytium_d2000_ubuntu
-phytium_d2000_ubuntu_desktop_defconfig - Build for phytium_d2000_ubuntu_desktop
-phytium_d2000_ubuntu_qt5_defconfig  - Build for phytium_d2000_ubuntu_qt5
-phytium_e2000_debian_defconfig      - Build for phytium_e2000_debian
-phytium_e2000_debian_desktop_defconfig - Build for phytium_e2000_debian_desktop
-phytium_e2000_defconfig             - Build for phytium_e2000
-phytium_e2000_ubuntu_defconfig      - Build for phytium_e2000_ubuntu
-phytium_e2000_ubuntu_desktop_defconfig - Build for phytium_e2000_ubuntu_desktop
-phytium_initrd_defconfig            - Build for phytium_initrd
-phytiumpi_defconfig                 - Build for phytiumpi
-phytiumpi_ubuntu_desktop_defconfig  - Build for phytiumpi_ubuntu_desktop
+phytium_debian_defconfig      - Build for debian system
+phytium_defconfig             - Build for busybox minimal system
+phytium_initrd_defconfig      - Build for initrd
+phytium_ubuntu_defconfig      - Build for ubuntu system
 ```
+## config
+config文件是功能扩展配置文件，具体的文件及功能如下：
+| config | 功能 |
+|------------------------|--------|
+| linux_xxx.config | 内核配置文件，含有linux 4.19、4.19 rt和5.10 rt内核版本 |
+| desktop.config | XFCE桌面 |
+| e2000_optee.config | Phytium-optee |
+| xenomai_xxx.config | cobalt_4.19、cobalt_5.10、mercury_4.19和mercury_5.10 |
+| ethercat.config | ethercat |
+| jailhouse.config | jailhouse |
+| x100.config | X100 |
+| phytiumpi_sdcard.config | 飞腾派配置文件 |
+## 配置文件的组合
+defconfig可以和config文件进行组合，用以扩展特定的功能，defconfig与config的组合关系如下：
+| deconfig | config |
+|------------------------|--------|
+| phytium_ubuntu_defconfig | linux_xxx.config、desktop.config、e2000_optee.config、xenomai_xxx.config、ethercat.config、jailhouse.config、x100.config、phytiumpi_sdcard.config |
+| phytium_debian-defconfig | linux_xxx.config、desktop.config、e2000_optee.config、xenomai_xxx.config、ethercat.config、x100.config、phytiumpi_sdcard.config |
+| phytium_defconfig | linux_xxx.config、e2000_optee.config、phytiumpi_sdcard.config |
+| phytium_initrd_defconfig |  |
 
 # 编译文件系统
-## 为E2000编译文件系统
-### 编译默认配置的文件系统
+## 编译默认配置的文件系统
 （1）加载defconfig   
-`$ make phytium_e2000_xxx_defconfig`  
-其中`phytium_e2000_xxx_defconfig`为以下文件系统之一：
+`$ make phytium_xxx_defconfig`  
+其中`phytium_xxx_defconfig`为以下文件系统之一：
 ```
-phytium_e2000_ubuntu_defconfig
-phytium_e2000_ubuntu_desktop_defconfig
-phytium_e2000_defconfig
-phytium_e2000_debian_defconfig
-phytium_e2000_debian_desktop_defconfig
+phytium_ubuntu_defconfig
+phytium_debian_defconfig
+phytium_defconfig
 ```  
 （2）编译  
 `$ make`  
 （3）镜像的输出位置  
-生成的根文件系统、内核、E2000 img 镜像位于output/images目录。 
+生成的根文件系统、内核、img 镜像位于output/images目录。 
 
-#### E2000 img 镜像
-目前buildroot支持编译E2000 img 镜像（disk.img），生成的E2000 img 镜像位于output/images目录。E2000 img 镜像包含了根文件系统、内核、设备树和GRUB。
-使用E2000 img 镜像安装系统，不需要像之前那样将存储设备手动分区再拷贝文件，只需要将disk.img文件写入存储设备即可。  
+### img 镜像
+目前buildroot支持编译img 镜像（disk.img），生成的img 镜像位于output/images目录。img 镜像包含了根文件系统、内核、设备树和GRUB。
+使用img 镜像安装系统，不需要像之前那样将存储设备手动分区再拷贝文件，只需要将disk.img文件写入存储设备即可。  
 
+## 支持的功能
 ### 更换文件系统的linux内核版本
 defconfig中的内核版本默认是linux 5.10。我们支持在编译文件系统时将内核版本更换为linux 4.19，linux 4.19 rt，linux 5.10 rt。
-关于E2000 linux内核的信息请参考：`https://gitee.com/phytium_embedded/phytium-linux-kernel`  
+关于linux内核的信息请参考：`https://gitee.com/phytium_embedded/phytium-linux-kernel`  
 更换内核版本的操作步骤为：  
-（1）使用phytium_e2000_xxx_defconfig作为基础配置项，合并支持其他内核版本的配置：  
-`$ ./support/kconfig/merge_config.sh configs/phytium_e2000_xxx_defconfig configs/phytium_e2000_linux_xxx.config`  
-其中`configs/phytium_e2000_linux_xxx.config`为以下配置片段文件之一：
+（1）使用phytium_debian_defconfig、phytium_ubuntu_defconfig或phytium_defconfig作为基础配置项，合并支持其他内核版本的配置：  
+`$ ./support/kconfig/merge_config.sh configs/phytium_xxx_defconfig configs/linux_xxx.config`  
+其中，`configs/linux_xxx.config`为以下配置片段文件之一：
 ```
-configs/phytium_e2000_linux_4.19.config
-configs/phytium_e2000_linux_4.19_rt.config
-configs/phytium_e2000_linux_5.10_rt.config
+configs/linux_4.19.config
+configs/linux_4.19_rt.config
+configs/linux_5.10_rt.config
 ```
 这三个文件分别对应于linux 4.19，linux 4.19 rt，linux 5.10 rt内核。  
 （2）编译  
 `$ make`  
 （3）镜像的输出位置  
-生成的根文件系统、内核、E2000 img 镜像位于output/images目录。
+生成的根文件系统、内核、img 镜像位于output/images目录。
 
+### 支持XFCE桌面
+（1）使用phytium_debian_defconfig或phytium_ubuntu_defconfig作为基础配置项，合并支持desktop的配置：  
+`$ ./support/kconfig/merge_config.sh configs/phytium_xxx_defconfig configs/desktop.config`  
+（2）编译  
+`$ make`  
+（3）镜像的输出位置  
+生成的根文件系统、内核位于output/images 目录。  
+#### ubuntu系统安装桌面
+`./support/kconfig/merge_config.sh configs/phytium_ubuntu_defconfig configs/desktop.config`默认安装了xfce桌面，配置并编译它可以获得带xfce桌面的ubuntu系统。如果需要在开发板上安装其他桌面，重新配置并编译`phytium_ubuntu_defconfig`，然后在开发板启动这个不带桌面的ubuntu系统，登录系统。  
+##### 动态获取 IP 地址 
+```
+$ sudo dhclient
+$ ping www.baidu.com
+```
+##### 安装桌面
+###### 安装GNOME桌面
+```
+$ sudo apt update
+$ sudo apt -y install ubuntu-gnome-desktop
+```
+###### 安装KDE桌面
+```
+$ sudo apt update
+$ sudo apt -y install kubuntu-desktop
+```
+###### 安装XFCE桌面
+```
+$ sudo apt update
+$ sudo apt -y install xfce4 xfce4-terminal
+在安装过程中，它会要求你选择显示管理器是gdm3还是lightdm，这里选择的是lightdm。  
+安装完成后重启系统，在图形登录界面点击用户名右边的ubuntu logo按钮，选择桌面环境“Xfce Session”，输入密码登录。
+```
 ### 支持Phytium-optee
-本项目还支持编译Phytium-optee，关于Phytium-optee的信息请参考：`https://gitee.com/phytium_embedded/phytium-optee`  
+Phytium-optee只支持E2000开发板，关于Phytium-optee的信息请参考：`https://gitee.com/phytium_embedded/phytium-optee`  
 defconfig默认不编译Phytium-optee，如果需要编译Phytium-optee请执行：  
-（1）使用phytium_e2000_xxx_defconfig作为基础配置项，合并支持optee的配置：  
-`$ ./support/kconfig/merge_config.sh configs/phytium_e2000_xxx_defconfig configs/phytium_e2000_optee.config`  
-目前Phytium-optee支持的开发板有E2000D DEMO、E2000Q DEMO，默认配置为E2000d DEMO。如果需要更改，请将
-`configs/phytium_e2000_optee.config`中`BR2_PACKAGE_PHYTIUM_OPTEE_BOARD`变量的值修改为`"e2000qdemo"`。  
-注意：phytium-linux-buildroot的最新代码已包含了Phytium-optee的依赖，如果您使用的phytium-linux-buildroot不是最新版本，
-在执行编译之前需要额外安装依赖：  
-```
-sudo apt install python3-pip
-pip3 install pycryptodome
-pip3 install pyelftools
-pip3 install cryptography
-```
+（1）使用phytium_debian_defconfig、phytium_ubuntu_defconfig或phytium_defconfig作为基础配置项，合并支持optee的配置：  
+`$ ./support/kconfig/merge_config.sh configs/phytium_xxx_defconfig configs/e2000_optee.config`  
+目前Phytium-optee支持的E2000开发板有E2000D DEMO和E2000Q DEMO。  
 （2）编译  
 `$ make`  
 （3）镜像的输出位置  
@@ -125,38 +159,38 @@ pip3 install cryptography
 后续部署及使用方法，请参考`https://gitee.com/phytium_embedded/phytium-embedded-docs/tree/master/optee`
 
 ### 支持xenomai
-本项目还支持编译xenomai，关于xenomai的信息请参考：`https://gitee.com/phytium_embedded/linux-kernel-xenomai`  
-支持将xenomai内核及用户态的库、工具编译安装到debian系统上。如果需要编译xenomai请执行：  
-（1）使用phytium_e2000_debian_xxx_defconfig作为基础配置项，合并支持xenomai的配置：  
-`$ ./support/kconfig/merge_config.sh configs/phytium_e2000_debian_xxx_defconfig configs/phytium_e2000_xenomai_xxx.config`  
-其中，`phytium_e2000_debian_xxx_defconfig`为`phytium_e2000_debian_defconfig`或`phytium_e2000_debian_desktop_defconfig`；  
-`phytium_e2000_xenomai_xxx.config`为以下配置片段文件之一：
+xenomai支持E2000和D2000开发板，关于xenomai的信息请参考：`https://gitee.com/phytium_embedded/linux-kernel-xenomai`  
+支持将xenomai内核及用户态的库、工具编译安装到debian或ubuntu系统上。如果需要编译xenomai请执行：  
+（1）使用phytium_debian_defconfig或phytium_ubuntu_defconfig作为基础配置项，合并支持xenomai的配置：  
+`$ ./support/kconfig/merge_config.sh configs/phytium_xxx_defconfig configs/xenomai_xxx.config`  
+其中，`xenomai_xxx.config`为以下配置片段文件之一：
 ```
-phytium_e2000_xenomai_cobalt_4.19.config  （xenomai cobalt 4.19内核+xenomai-v3.1.3.tar.gz）
-phytium_e2000_xenomai_cobalt_5.10.config  （xenomai cobalt 5.10内核+xenomai-v3.2.2.tar.gz）
-phytium_e2000_xenomai_mercury_4.19.config （linux 4.19 rt内核+xenomai-v3.1.3.tar.gz）
-phytium_e2000_xenomai_mercury_5.10.config （linux 5.10 rt内核+xenomai-v3.2.2.tar.gz）
+xenomai_cobalt_4.19.config  （xenomai cobalt 4.19内核+xenomai-v3.1.3.tar.gz）
+xenomai_cobalt_5.10.config  （xenomai cobalt 5.10内核+xenomai-v3.2.2.tar.gz）
+xenomai_mercury_4.19.config （linux 4.19 rt内核+xenomai-v3.1.3.tar.gz）
+xenomai_mercury_5.10.config （linux 5.10 rt内核+xenomai-v3.2.2.tar.gz）
 ```
 （2）编译  
 `$ make`  
 （3）镜像的输出位置  
-生成的根文件系统、内核、E2000 img 镜像位于output/images目录。  
+生成的根文件系统、内核、img 镜像位于output/images目录。  
 （4）文件的安装路径  
-xenomai用户态的库、工具被安装到根文件系统：  
-头文件安装到/usr/include/xenomai，配置文件安装到/etc，其它内容分别被安装到/usr目录下的bin，demo，lib，sbin，share。  
+xenomai用户态的库、工具被安装到根文件系统的/usr/xenomai目录。  
 关于xenomai的启动及测试工具等更多信息，请参考`https://gitee.com/phytium_embedded/phytium-embedded-docs/tree/master/xenomai`   
 
 ### 支持ethercat
-本项目还支持编译ethercat，关于ethercat的信息请参考：`https://gitee.com/phytium_embedded/ether-cat`  
-支持将ethercat驱动及用户态的库、工具编译安装到debian系统上，ethercat只支持linux 4.19 rt，linux 5.10 rt内核。如果需要编译ethercat请执行：  
-（1）使用phytium_e2000_debian_xxx_defconfig作为基础配置项，合并支持rt内核，及ethercat的配置：  
-`./support/kconfig/merge_config.sh configs/phytium_e2000_debian_xxx_defconfig configs/phytium_e2000_linux_xxx_rt.config configs/phytium_e2000_ethercat.config`  
-其中，`phytium_e2000_debian_xxx_defconfig`为`phytium_e2000_debian_defconfig`或`phytium_e2000_debian_desktop_defconfig`；  
-`phytium_e2000_linux_xxx_rt.config`为`phytium_e2000_linux_4.19_rt.config`或`phytium_e2000_linux_5.10_rt.config`。  
+ethercat支持E2000开发板，关于ethercat的信息请参考：`https://gitee.com/phytium_embedded/ether-cat`  
+支持将ethercat驱动及用户态的库、工具编译安装到debian或ubuntu系统上，ethercat支持linux 4.19 rt，linux 5.10 rt，xenomai_cobalt_4.19，xenomai_cobalt_5.10内核。如果需要编译ethercat请执行：  
+（1）使用phytium_debian_defconfig或phytium_ubuntu_defconfig作为基础配置项，合并支持rt内核，及ethercat的配置：  
+`./support/kconfig/merge_config.sh configs/phytium_xxx_defconfig configs/linux_xxx_rt.config configs/ethercat.config`  
+其中，`linux_xxx_rt.config`为`linux_4.19_rt.config`或`linux_5.10_rt.config`。  
+或者合并支持xenomai内核：  
+`./support/kconfig/merge_config.sh configs/phytium_xxx_defconfig configs/xenomai_cobalt_xxx.config configs/ethercat.config`  
+其中，`xenomai_cobalt_xxx.config`为`xenomai_cobalt_4.19.config`或`xenomai_cobalt_5.10.config`。  
 （2）编译  
 `$ make`  
 （3）镜像的输出位置  
-生成的根文件系统、内核、E2000 img 镜像位于output/images目录。  
+生成的根文件系统、内核、img 镜像位于output/images目录。  
 （4）文件的安装路径  
 将ethercat的驱动模块安装到根文件系统的/lib/modules/version/ethercat/目录，并且通过将ec_macb加入/etc/modprobe.d/blacklist.conf
 黑名单的方式，使得开机时不自动加载ec_macb模块，而是让用户手动加载。  
@@ -164,17 +198,15 @@ ethercat用户态的库、工具被安装到根文件系统：
 配置文件安装到/etc，其它内容分别被安装到/usr目录下的bin，include，lib，sbin，share。  
 关于ethercat的使用方法等更多信息，请参考`https://gitee.com/phytium_embedded/phytium-embedded-docs/tree/master/ethercat`  
 
-### 支持jailhouse（E2000）
-本项目还支持为E2000编译jailhouse，关于jailhouse的信息请参考：`https://gitee.com/phytium_embedded/phytium-jailhouse`  
+### 支持jailhouse
+jailhouse支持E2000、D2000和FT-2000/4开发板，关于jailhouse的信息请参考：`https://gitee.com/phytium_embedded/phytium-jailhouse`  
 支持将jailhouse编译安装到ubuntu系统，如果需要编译jailhouse请执行：  
-（1）使用phytium_e2000_ubuntu_xxx_defconfig作为基础配置项，合并支持jailhouse的配置：  
-`./support/kconfig/merge_config.sh configs/phytium_e2000_ubuntu_xxx_defconfig configs/phytium_e2000_jailhouse_xxx.config`  
-其中，`phytium_e2000_ubuntu_xxx_defconfig`为`phytium_e2000_ubuntu_defconfig`或`phytium_e2000_ubuntu_desktop_defconfig`；  
-`phytium_e2000_jailhouse_xxx.config`为`phytium_e2000_jailhouse_4.19.config`或`phytium_e2000_jailhouse_5.10.config`。  
+（1）使用phytium_ubuntu_defconfig作为基础配置项，合并支持jailhouse的配置：  
+`./support/kconfig/merge_config.sh configs/phytium_ubuntu_defconfig configs/jailhouse.config`    
 （2）编译  
 `$ make`  
 （3）镜像的输出位置  
-生成的根文件系统、内核、E2000 img 镜像位于output/images目录。  
+生成的根文件系统、内核、img 镜像位于output/images目录。  
 （4）文件的安装路径  
 jailhouse相关的文件被安装到根文件系统：  
 ```
@@ -187,95 +219,29 @@ pyjailhouse安装到/usr/local/lib/python3.8/dist-packages。
 ```
 关于jailhouse的使用方法等更多信息，请参考`https://gitee.com/phytium_embedded/phytium-jailhouse/blob/master/Readme.md`  
 
-## 为D2000编译文件系统
-`D2000 内核不开源，请联系相关的飞腾FAE，技术支持获取。`
-与“为E2000编译文件系统”相比，“为D2000编译文件系统”还需要“准备内核源码”和“编译initrd”。  
-### 准备内核源码
-（1）在phytium-linux-buildroot的根目录下创建files目录，将内核源码拷贝到files目录并根据内核版本进行重命名，比如linux-4.19.tar.gz  
-`$ mkdir files`  
-`$ cp xxx/linux-4.19-master.tar.gz files/linux-4.19.tar.gz`  
-（2）计算内核源码的哈希值  
+### 支持X100
+在ubuntu和debian系统中安装了linux-headers和dkms，从而支持使用dkms来构建内核模块。  
+在配置及编译文件系统时，需要合并x100.config，不能同时合并e2000_vpu.config：  
 ```
-$ sha256sum files/linux-4.19.tar.gz
-22a2345f656b0624790dcbb4b5884827c915aef00986052fd8d9677b9ee6b50e  files/linux-4.19.tar.gz
+$ ./support/kconfig/merge_config.sh configs/phytium_ubuntu_defconfig configs/desktop.config configs/x100.config
+$ make
 ```
-编辑linux/linux.hash文件，将linux-4.19.tar.gz对应行的哈希值修改为刚刚计算的哈希值，如下所示：  
-`sha256  22a2345f656b0624790dcbb4b5884827c915aef00986052fd8d9677b9ee6b50e  linux-4.19.tar.gz`  
-注意：每次更新files目录里面的内核源码，都需要同时修改linux/linux.hash里面内核源码对应的哈希值，这是为了验证files目录中的文件与dl目录中的文件一致。  
+系统启动后，可以使用dpkg命令安装X100的deb包。
 
-### 编译initrd
+### initrd
+initrd支持E2000和D2000开发板，如果需要使用initrd，请按照以下步骤编译：  
 （1）配置及编译initrd  
 ```
 $ make phytium_initrd_defconfig 
 $ make 
 ```
 （2）将编译好的initrd备份保存  
-`$ cp xxx/phytium-linux-buildroot/output/images/rootfs.cpio.gz ~/initrd`  
-（3）清理编译结果  
-`$ make clean`  
+`$ cp ./output/images/rootfs.cpio.gz ~/initrd`  
 
-### 编译默认配置的文件系统
-（1）加载defconfig   
-`$ make phytium_d2000_xxx_defconfig`  
-其中`phytium_d2000_xxx_defconfig`为以下文件系统之一：
-```
-phytium_d2000_ubuntu_defconfig
-phytium_d2000_ubuntu_desktop_defconfig
-phytium_d2000_defconfig
-phytium_d2000_debian_defconfig
-phytium_d2000_debian_desktop_defconfig
-```
-（2）编译文件系统  
-`$ make`  
-（3）镜像的输出位置  
-生成的根文件系统、内核位于output/images目录。
-
-### 支持无桌面qt5 eglfs
-本项目还支持将qt5 eglfs编译安装到无桌面的ubuntu系统，对应的配置文件为`phytium_d2000_ubuntu_qt5_defconfig`，用来运行在D2000+X100上。  
-如果需要编译qt5 eglfs请执行：  
-（1）加载defconfig  
-`$ make phytium_d2000_ubuntu_qt5_defconfig`  
-（2）编译文件系统  
-`$ make`  
-（3）镜像的输出位置  
-生成的根文件系统、内核位于output/images目录。  
-（4）文件的安装路径  
-qt5相关的文件被安装到根文件系统的/usr目录：  
-头文件安装到/usr/include/qt5，库安装到/usr/lib，plugins安装到/usr/lib/qt/plugins，examples安装到/usr/lib/qt/examples。  
-
-### 支持jailhouse（D2000/FT-2000/4）
-本项目还支持为D2000/FT-2000/4编译jailhouse，编译步骤与为E2000编译jailhouse的步骤类似，请参考“为E2000编译文件系统>支持jailhouse（E2000）”。  
-除了将第（1）步，修改为：  
-（1）使用phytium_d2000_ubuntu_defconfig作为基础配置项，合并支持jailhouse的配置：  
-`./support/kconfig/merge_config.sh configs/phytium_d2000_ubuntu_defconfig configs/phytium_d2000_jailhouse.config`  
-其余步骤与为E2000编译jailhouse的步骤相同。  
-
-### 更换文件系统的linux内核版本
-defconfig中的内核版本默认是linux 4.19。我们支持在编译文件系统时将内核版本更换为linux 5.10，linux 5.10 rt，linux 4.19 rt。
-各自的内核需要向技术支持人员获取，并重新命名，参考linux 4.19的做法  
-更换内核版本的操作步骤为：  
-（1）使用phytium_d2000_xxx_defconfig作为基础配置项，合并支持其他内核版本的配置：  
-`$ ./support/kconfig/merge_config.sh configs/phytium_d2000_xxx_defconfig configs/phytium_d2000_linux_xxx.config`  
-其中`configs/phytium_d2000_linux_xxx.config`为以下配置片段文件之一：
-```
-configs/phytium_d2000_linux_5.10.config
-configs/phytium_d2000_linux_5.10_rt.config
-configs/phytium_d2000_linux_4.19_rt.config
-```
-这三个文件分别对应于linux 5.10，linux 5.10 rt，linux 4.19 rt内核。  
-（2）编译  
-`$ make`  
-（3）镜像的输出位置  
-生成的根文件系统、内核、D2000 img 镜像位于output/images目录。
-
-## 为phytiumpi编译SD卡镜像
-（1）加载defconfig   
-`$ make phytiumpi_xxx_defconfig`  
-其中`phytiumpi_xxx_defconfig`为以下文件系统之一：
-```
-phytiumpi_defconfig
-phytiumpi_ubuntu_desktop_defconfig
-```  
+### 支持为phytiumpi编译SD卡镜像
+飞腾派开发板默认只能通过SD卡启动，如果需要编译飞腾派SD卡镜像，请按照以下步骤编译：  
+（1）使用phytium_debian_defconfig、phytium_ubuntu_defconfig或phytium_defconfig作为基础配置项，合并支持phytiumpi_sdcard的配置：  
+`$ ./support/kconfig/merge_config.sh configs/phytium_xxx_defconfig configs/phytiumpi_sdcard.config`  
 （2）编译  
 `$ make`  
 （3）镜像的输出位置  
@@ -300,19 +266,34 @@ phytiumpi_ubuntu_desktop_defconfig
 `$ make -C xxx/phytium-linux-buildroot/ O=$(pwd) phytium_xxx_defconfig`  
 （3）对于使用`merge_config.sh`合并配置文件的情况，在buildroot源码目录运行：  
 `$ mkdir xxx/foo-output`  
-`$ ./support/kconfig/merge_config.sh -O xxx/foo-output configs/phytium_xxx_defconfig configs/phytium_xxx.config`  
+`$ ./support/kconfig/merge_config.sh -O xxx/foo-output configs/phytium_xxx_defconfig configs/xxx.config`  
 
 运行上述命令之一，buildroot会在输出目录中创建一个Makefile，所以在输出目录中再次运行make时，不再需要指定O变量和buildroot源码树的路径。  
 因此配置完成后，编译的命令为：  
 `$ cd xxx/foo-output`  
 `$ make`
 
+## buildroot中修改内核进行编译
+buildroot中编译内核源码的目录是`output/build/linux-<version>`，如果在该目录对内核进行了修改（例如修改内核配置或源码），
+当运行`make clean`后该目录会被删除，所以在该目录中直接修改内核是不合适的。  
+因此，buildroot对于这种情况提供了一种机制：`<PKG>_OVERRIDE_SRCDIR`机制。  
+操作方法是，创建一个叫做local.mk的文件，其内容是：
+```
+$ cat local.mk 
+LINUX_OVERRIDE_SRCDIR = /home/xxx/linux-kernel
+```
+将local.mk文件和buildroot的.config文件放在同一个目录下，对于树内构建是顶层的buildroot源码目录，对于树外构建是树外构建的输出目录。  
+LINUX_OVERRIDE_SRCDIR指定了一个本地的内核源码目录，这样buildroot就不会去下载、解压、打补丁内核源码了，而是使用LINUX_OVERRIDE_SRCDIR
+指定的内核源码目录。   
+这样开发人员首先在LINUX_OVERRIDE_SRCDIR指定的目录对内核进行修改，然后运行`make linux-rebuild`或`make linux-reconfigure`即可。
+该命令首先将LINUX_OVERRIDE_SRCDIR中的内核源码同步到`output/build/linux-custom`目录，然后进行配置、编译、安装。  
+如果想要编译、安装内核，并重新生成系统镜像，请运行`make linux-rebuild all`。  
+
 # 在开发板上启动系统
-## 在E2000开发板上启动系统
-### 安装系统
+## 安装系统
 可以通过手动分区的方式安装系统，将存储设备分区、格式化后，再将buildroot生成的文件拷贝到对应的分区；
-也可以使用E2000 img 镜像安装系统，这种方式不需要手动将存储设备分区再拷贝文件，只需要将disk.img文件写入存储设备即可。  
-#### 手动分区安装系统
+也可以使用img 镜像安装系统，这种方式不需要手动将存储设备分区再拷贝文件，只需要将disk.img文件写入存储设备即可。  
+### 手动分区安装系统
 （1）主机端将存储设备分成两个分区（以主机识别设备名为/dev/sdb 为例，请按实际识别设备名更改）  
 `$ sudo fdisk /dev/sdb`  
 这将启动fdisk程序，在其中输入命令：
@@ -344,11 +325,12 @@ $ sync
 $ cd ~
 $ sudo umount /dev/sdb2
 ```
-#### 使用E2000 img 镜像安装系统
-将E2000 img 镜像（disk.img）写入存储设备：  
+### 使用img 镜像安装系统
+将img 镜像（disk.img）写入存储设备：  
 `$ sudo dd if=xxx/phytium-linux-buildroot/output/images/disk.img of=/dev/sdb bs=1M`  
 `$ sync`  
 
+## 启动系统
 ### U-Boot启动系统
 安装系统后，将存储设备接到开发板，启动开发板电源，串口输出U-Boot命令行，设置U-Boot环境变量来启动系统。  
 SATA盘：  
@@ -368,7 +350,7 @@ U盘：
 ```
 
 ### UEFI启动系统
-如果是使用E2000 img 镜像安装系统，将存储设备接到开发板，启动开发板电源，即可自动启动系统。  
+如果是使用img 镜像安装系统，将存储设备接到开发板，启动开发板电源，即可自动启动系统。  
 如果是通过手动分区的方式安装系统，安装系统后，还需要在主机端配置存储设备的EFI分区中的/EFI/BOOT/grub.cfg文件，确保菜单条目中内核命令行参数root的值为根分区（这里是第二个分区）。  
 （1）通过分区UUID  
 获取第二个分区的UUID：  
@@ -378,108 +360,28 @@ U盘：
 将grub.cfg中root的值设置为"root=/dev/sda2"。  
 然后将存储设备接到开发板，启动开发板电源，自动启动系统。
 
-## 在D2000开发板上启动系统
-### 安装系统
-（1）主机端将存储设备分成两个分区（以主机识别设备名为/dev/sdb 为例，请按实际识别设备名更改）  
-`$ sudo fdisk /dev/sdb`  
-这将启动fdisk程序，在其中输入命令：
-```
-输入g创建GPT分区表；
-输入n创建分区，需要创建两个分区；
-输入t将第一个分区的分区类型修改为'EFI System'；
-输入p打印分区表，确保输出中包含'Disklabel type: gpt'及第一个分区的类型为'EFI System'；
-输入w将分区表写入磁盘并退出。
-```
-（2）格式化分区  
-```
-$ sudo mkfs.vfat /dev/sdb1
-$ sudo mkfs.ext4 /dev/sdb2
-```
-（3）主机端将内核、设备树、GRUB和initrd拷贝到第一个分区（EFI分区），将根文件系统拷贝到第二个分区（根分区）
-```
-$ sudo mount /dev/sdb1 /mnt
-$ sudo cp xxx/phytium-linux-buildroot/output/images/Image /mnt
-$ sudo cp xxx/phytium-linux-buildroot/output/images/d2000-devboard-dsk.dtb /mnt（用于U-Boot启动）
-$ sudo cp -r xxx/phytium-linux-buildroot/output/images/efi-part/EFI/ /mnt（用于UEFI启动）
-$ sudo cp ~/initrd /mnt
-$ sync
-$ sudo umount /dev/sdb1
-$ sudo mount /dev/sdb2 /mnt
-$ sudo cp xxx/phytium-linux-buildroot/output/images/rootfs.tar /mnt
-$ cd /mnt
-$ sudo tar xvf rootfs.tar
-$ sync
-$ cd ~
-$ sudo umount /dev/sdb2
-```
-### U-Boot启动系统
-安装系统后，将存储设备接到开发板，启动开发板电源，串口输出U-Boot命令行，设置U-Boot环境变量来启动系统。  
-SATA盘：  
-```
-=>setenv bootargs console=ttyAMA1,115200 earlycon=pl011,0x28001000 root=/dev/sda2 rootdelay=5 rw initrd=0x93000000,85M
-=>fatload scsi 0:1 0x90100000 d2000-devboard-dsk.dtb
-=>fatload scsi 0:1 0x90200000 Image
-=>fatload scsi 0:1 0x93000000 initrd
-=>booti 0x90200000 - 0x90100000
-```
-U盘：
-```
-=>setenv bootargs console=ttyAMA1,115200 earlycon=pl011,0x28001000 root=/dev/sda2 rootdelay=5 rw initrd=0x93000000,85M
-=>usb start
-=>fatload usb 0:1 0x90100000 d2000-devboard-dsk.dtb
-=>fatload usb 0:1 0x90200000 Image
-=>fatload usb 0:1 0x93000000 initrd
-=>booti 0x90200000 - 0x90100000
-```
-### UEFI启动系统
-安装系统后，需要在主机端配置存储设备的EFI分区中的/EFI/BOOT/grub.cfg文件，确保菜单条目中内核命令行参数root的值为根分区（这里是第二个分区）。  
-（1）通过分区UUID  
-获取第二个分区的UUID：  
-`$ sudo blkid -s PARTUUID -o value /dev/sdb2`  
-将grub.cfg中root的值设置为"root=PARTUUID=xxx"，xxx为分区UUID的值。  
-（2）通过设备名  
-将grub.cfg中root的值设置为"root=/dev/sda2"。  
-然后将存储设备接到开发板，启动开发板电源，自动启动系统。  
-
-# ubuntu系统安装桌面
-`phytium_e2000_ubuntu_desktop_defconfig`和`phytium_d2000_ubuntu_desktop_defconfig`默认安装了xfce桌面，配置并编译它就可以获得带
-xfce桌面的ubuntu系统。如果需要在开发板上安装其他桌面，重新配置并编译`phytium_e2000_ubuntu_defconfig`或`phytium_d2000_ubuntu_defconfig`，
-然后在开发板启动这个不带桌面的ubuntu系统。  
 ## 登录  
-ubuntu系统包含了超级用户root，和一个普通用户user，密码和用户名相同。   
-## 动态获取 IP 地址 
-```
-$ sudo dhclient
-$ ping www.baidu.com
-```
-## 安装桌面
-### 安装GNOME桌面
-```
-$ sudo apt update
-$ sudo apt -y install ubuntu-gnome-desktop
-```
-### 安装KDE桌面
-```
-$ sudo apt update
-$ sudo apt -y install kubuntu-desktop
-```
-### 安装XFCE桌面
-```
-$ sudo apt update
-$ sudo apt -y install xfce4 xfce4-terminal
-在安装过程中，它会要求你选择显示管理器是gdm3还是lightdm，这里选择的是lightdm。  
-安装完成后重启系统，在图形登录界面点击用户名右边的ubuntu logo按钮，选择桌面环境为“Xfce Session”，输入密码登录。
-```
+ubuntu和debian系统包含了超级用户root，和一个普通用户user，密码和用户名相同，busybox最小系统只需要输入用户名root。  
 
 # ubuntu及debian系统支持linux-headers
 linux-headers包含构建内核外部模块所需的头文件，编译ubuntu和debian的defconfig会生成linux-headers。  
 关于如何编译内核外部模块，可参考https://www.kernel.org/doc/html/latest/kbuild/modules.html  
 
+## 开发板上编译内核模块
+buildroot将linux-headers-version安装在根文件系统的`/usr/src`目录下，
+并为它创建了一个软链接`/lib/modules/version/build`。  
+在开发板上编译内核外部模块的命令为：  
+`make -C /lib/modules/5.10.153-phytium-embeded/build M=$PWD modules`
+
 ## 交叉编译内核模块
-编译ubuntu和debian的defconfig，会在`output/target/usr/src`目录中安装linux-headers-version。   
+编译ubuntu和debian的defconfig，会在`output/target/usr/src`目录中安装linux-headers-version。  
+注意，目前linux-headers-version默认支持在开发板上编译内核模块，如果用于交叉编译内核模块，需要在编译ubuntu和debian的defconfig之前，
+将`board/phytium/common/post-build.sh`中的如下两行注释掉，再执行编译。  
+`cp -r board/phytium/common/linux-5.10/scripts $destdir`  
+`cp -r board/phytium/common/linux-4.19/scripts $destdir`  
+
 使用buildroot的工具链来交叉编译内核模块，buildroot工具链位于`output/host/bin`，工具链的sysroot为
 `output/host/aarch64-buildroot-linux-gnu/sysroot`。  
-
 交叉编译内核外部模块的命令为：
 ```
 $ make ARCH=arm64 \
@@ -488,21 +390,6 @@ CROSS_COMPILE=/home/xxx/phytium-linux-buildroot/output/host/bin/aarch64-none-lin
 M=$PWD \
 modules
 ```
-
-## 开发板上编译内核模块
-buildroot将linux-headers-version安装在根文件系统的`/usr/src`目录下，
-并为它创建了一个软链接`/lib/modules/version/build`。  
-注意，由于linux-headers是在x86-64主机交叉编译生成的，在开发板上直接使用它编译内核模块会报错：  
-`/bin/sh: 1: scripts/basic/fixdep: Exec format error`。  
-因此，需要将x86-64格式的fixdep等文件替换为ARM aarch64格式的（以linux 5.10内核为例）：  
-（1）`scp -r username@host:/home/xxx/phytium-linux-buildroot/board/phytium/common/linux-5.10/scripts /usr/src/linux-headers-5.10.153-phytium-embeded`  
-（2）或者在编译ubuntu和debian的defconfig之前，将board/phytium/common/post-custom-skeleton-ubuntu-base-20.04.sh和
-board/phytium/common/post-custom-skeleton-debian-base-11.sh中的如下两行取消注释，再执行编译。  
-`# cp -r board/phytium/common/linux-5.10/scripts $destdir`  
-`# cp -r board/phytium/common/linux-4.19/scripts $destdir`  
-
-在开发板上编译内核外部模块的命令为：  
-`make -C /lib/modules/5.10.153-phytium-embeded/build M=$PWD modules`
 
 # buildroot编译新的应用软件
 本节简单介绍如何通过buildroot交叉编译能运行在开发板上的应用软件，完整的教程请参考buildroot用户手册manual.pdf。  
@@ -540,21 +427,7 @@ $ make
 ```
 
 # FAQ
-1. Ubuntu文件系统桌面无法登陆问题?
-```
-文件系统启动后控制台下apt install kubuntu-desktop    
-检查/home/user权限是否为user  
-chown -R user:user /home/user
-重新启动开发板子
-```
-
-2. 播放音频没有声音？  
-```
-将user用户加入audio组，可解决user用户下没声音的问题
-gpasswd -a user audio
-```
-
-3. 下载ubuntu及debian太慢或报错？  
+1. 下载ubuntu及debian太慢或报错？  
 目前下载ubuntu及debian的源为清华大学镜像，如果遇到下载很慢，或者下载报错：
 `E: Unable to fetch some archives, maybe run apt-get update or try with --fix-missing?`
 从而导致编译的phytium_e2000_debian_desktop_defconfig或phytium_e2000_ubuntu_desktop_defconfig没有桌面问题，
@@ -567,16 +440,8 @@ board/phytium/common/debian-package-installer
 ```
 中的`mirrors.tuna.tsinghua.edu.cn`改为`mirrors.ustc.edu.cn`
 
-4. 编译内核时报错`Can't find default configuration "arch/arm64/configs/phytium_defconfig"!`  
-需要删除dl目录中的内核源码，再重新编译：  
-```
-rm -rf dl/linux/
-make linux-dirclean
-make
-```
+2. 关于E2000 vpu的包请咨询飞腾技术支持或FAE。  
 
-5. 关于E2000 vpu的包请咨询飞腾技术支持或FAE。  
-
-6. 在ubuntu或debian上安装完cpufreq-utils，CPU调频模式不再是performance。  
+3. 在ubuntu或debian上安装完cpufreq-utils，CPU调频模式不再是performance。  
 安装了cpufreq-utils以后，会同时安装一个/etc/init.d/cpufrequtils脚本，这个脚本在启动后会将cpufreq的模式设置为ondemand动态调频。
 可以把这个脚本改一下：将ENABLE改为false，便不会修改cpufreq策略，或者将GOVERNOR=“performance”。  
