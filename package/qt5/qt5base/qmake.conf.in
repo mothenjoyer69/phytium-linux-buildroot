@@ -15,6 +15,14 @@ QMAKE_CXX               = $${CROSS_COMPILE}g++
 # modifications to gcc-base.conf
 QMAKE_CFLAGS           += $${BR_COMPILER_CFLAGS}
 QMAKE_CXXFLAGS         += $${BR_COMPILER_CXXFLAGS}
+
+# qmake configuration for X100
+QMAKE_LIBDIR_OPENGL_ES2 = $${BUILDROOT_STAGING_DIR}/usr/lib/aarch64-linux-gnu
+QMAKE_LIBS_OPENGL_ES2   += -lGLdispatch
+QMAKE_LIBDIR_EGL        = $${BUILDROOT_STAGING_DIR}/usr/lib/aarch64-linux-gnu
+QMAKE_LIBS_EGL          += -lGLdispatch
+QMAKE_LIBS              += -L$${BUILDROOT_STAGING_DIR}/usr/lib/aarch64-linux-gnu -lexpat
+
 # Remove all optimisation flags, we really only want our own.
 QMAKE_CFLAGS_OPTIMIZE       =
 QMAKE_CFLAGS_OPTIMIZE_DEBUG =

@@ -72,8 +72,8 @@ defconfig可以和config文件进行组合，用以扩展特定的功能，defco
 | deconfig | config |
 |------------------------|--------|
 | phytium_ubuntu_defconfig | linux_xxx.config、desktop.config、e2000_optee.config、xenomai_xxx.config、ethercat.config、jailhouse.config、x100.config、phytiumpi_sdcard.config |
-| phytium_debian-defconfig | linux_xxx.config、desktop.config、e2000_optee.config、xenomai_xxx.config、ethercat.config、x100.config、phytiumpi_sdcard.config |
-| phytium_defconfig | linux_xxx.config、e2000_optee.config、phytiumpi_sdcard.config |
+| phytium_debian_defconfig | linux_xxx.config、desktop.config、e2000_optee.config、xenomai_xxx.config、ethercat.config、jailhouse.config、x100.config、phytiumpi_sdcard.config |
+| phytium_defconfig | linux_xxx.config、e2000_optee.config、phytiumpi_sdcard.config、xenomai_xxx.config、ethercat.config、jailhouse.config |
 | phytium_initrd_defconfig |  |
 
 # 编译文件系统
@@ -160,8 +160,8 @@ defconfig默认不编译Phytium-optee，如果需要编译Phytium-optee请执行
 
 ### 支持xenomai
 xenomai支持E2000和D2000开发板，关于xenomai的信息请参考：`https://gitee.com/phytium_embedded/linux-kernel-xenomai`  
-支持将xenomai内核及用户态的库、工具编译安装到debian或ubuntu系统上。如果需要编译xenomai请执行：  
-（1）使用phytium_debian_defconfig或phytium_ubuntu_defconfig作为基础配置项，合并支持xenomai的配置：  
+支持将xenomai内核及用户态的库、工具编译安装到系统上。如果需要编译xenomai请执行：  
+（1）使用phytium_debian_defconfig、phytium_ubuntu_defconfig或phytium_defconfig作为基础配置项，合并支持xenomai的配置：  
 `$ ./support/kconfig/merge_config.sh configs/phytium_xxx_defconfig configs/xenomai_xxx.config`  
 其中，`xenomai_xxx.config`为以下配置片段文件之一：
 ```
@@ -180,8 +180,8 @@ xenomai用户态的库、工具被安装到根文件系统的/usr/xenomai目录�
 
 ### 支持ethercat
 ethercat支持E2000开发板，关于ethercat的信息请参考：`https://gitee.com/phytium_embedded/ether-cat`  
-支持将ethercat驱动及用户态的库、工具编译安装到debian或ubuntu系统上，ethercat支持linux 4.19 rt，linux 5.10 rt，xenomai_cobalt_4.19，xenomai_cobalt_5.10内核。如果需要编译ethercat请执行：  
-（1）使用phytium_debian_defconfig或phytium_ubuntu_defconfig作为基础配置项，合并支持rt内核，及ethercat的配置：  
+支持将ethercat驱动及用户态的库、工具编译安装到系统上，ethercat支持linux 4.19 rt，linux 5.10 rt，xenomai_cobalt_4.19，xenomai_cobalt_5.10内核。如果需要编译ethercat请执行：  
+（1）使用phytium_debian_defconfig、phytium_ubuntu_defconfig或phytium_defconfig作为基础配置项，合并支持rt内核，及ethercat的配置：  
 `./support/kconfig/merge_config.sh configs/phytium_xxx_defconfig configs/linux_xxx_rt.config configs/ethercat.config`  
 其中，`linux_xxx_rt.config`为`linux_4.19_rt.config`或`linux_5.10_rt.config`。  
 或者合并支持xenomai内核：  
@@ -200,9 +200,9 @@ ethercat用户态的库、工具被安装到根文件系统：
 
 ### 支持jailhouse
 jailhouse支持E2000、D2000和FT-2000/4开发板，关于jailhouse的信息请参考：`https://gitee.com/phytium_embedded/phytium-jailhouse`  
-支持将jailhouse编译安装到ubuntu系统，如果需要编译jailhouse请执行：  
-（1）使用phytium_ubuntu_defconfig作为基础配置项，合并支持jailhouse的配置：  
-`./support/kconfig/merge_config.sh configs/phytium_ubuntu_defconfig configs/jailhouse.config`    
+支持将jailhouse编译安装到系统上，如果需要编译jailhouse请执行：  
+（1）使用phytium_debian_defconfig、phytium_ubuntu_defconfig或phytium_defconfig作为基础配置项，合并支持jailhouse的配置：  
+`./support/kconfig/merge_config.sh configs/phytium_xxx_defconfig configs/jailhouse.config`    
 （2）编译  
 `$ make`  
 （3）镜像的输出位置  
@@ -214,8 +214,8 @@ jailhouse相关的文件被安装到根文件系统：
 linux-loader.bin安装到/usr/local/libexec/jailhouse；jailhouse和ivshmem-demo安装到/usr/local/sbin；
 python helper脚本安装到/usr/local/libexec/jailhouse；jailhouse-config-collect.tmpl和root-cell-config.c.tmpl
 安装到/usr/local/share/jailhouse；jailhouse-completion.bash安装到/usr/share/bash-completion/completions/并改名为jailhouse；
-另外，还将configs/*/*.cell安装到/etc/jailhouse；inmates/demos/*/*.bin安装到/usr/local/libexec/jailhouse/demos；
-pyjailhouse安装到/usr/local/lib/python3.8/dist-packages。
+另外，还将configs/*/*.cell安装到/etc/jailhouse；inmates/demos/*/*.bin安装到/usr/local/libexec/jailhouse/demos；configs/arm64/dts/*.dtb安装到/usr/local/libexec/jailhouse/dtb；
+pyjailhouse安装到/usr/local/lib/python3.x/dist-packages；上述的python3.x，对于ubuntu\debian\minimal系统分别是python3.8\python3.9\python3.10。
 ```
 关于jailhouse的使用方法等更多信息，请参考`https://gitee.com/phytium_embedded/phytium-jailhouse/blob/master/Readme.md`  
 
@@ -287,7 +287,7 @@ LINUX_OVERRIDE_SRCDIR指定了一个本地的内核源码目录，这样buildroo
 指定的内核源码目录。   
 这样开发人员首先在LINUX_OVERRIDE_SRCDIR指定的目录对内核进行修改，然后运行`make linux-rebuild`或`make linux-reconfigure`即可。
 该命令首先将LINUX_OVERRIDE_SRCDIR中的内核源码同步到`output/build/linux-custom`目录，然后进行配置、编译、安装。  
-如果想要编译、安装内核，并重新生成系统镜像，请运行`make linux-rebuild all`。  
+如果想要编译、安装内核，并重新生成系统镜像，请运行`make linux-rebuild all`；若是编译phytiumpi，请运行'make linux-rebuild phyuboot-rebuild all'。  
 
 # 在开发板上启动系统
 ## 安装系统
