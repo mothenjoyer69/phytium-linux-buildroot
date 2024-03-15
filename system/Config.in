@@ -35,6 +35,26 @@ config BR2_ROOTFS_SKELETON_UBUNTU
         help
           Custom target skeleton is ubuntu.
 
+if BR2_ROOTFS_SKELETON_UBUNTU
+
+choice
+	prompt "Choose Ubuntu version"
+	default BR2_ROOTFS_SKELETON_UBUNTU_JAMMY
+
+config BR2_ROOTFS_SKELETON_UBUNTU_JAMMY
+	bool "Ubuntu 22.04"
+	help
+	  Ubuntu 22.04 LTS (Jammy Jellyfish)
+
+config BR2_ROOTFS_SKELETON_UBUNTU_FOCAL
+	bool "Ubuntu 20.04"
+	help
+	  Ubuntu 20.04 LTS (Focal Fossa)
+
+endchoice
+
+endif
+
 config BR2_ROOTFS_SKELETON_DEBIAN
         bool "custom target skeleton is debian"
         help

@@ -13,7 +13,7 @@ BR2_ROOTFS_POST_SCRIPT_ARGS="-c board/phytium/genimage-5.10.cfg"
 # custom skeleton
 BR2_ROOTFS_SKELETON_CUSTOM=y
 BR2_ROOTFS_SKELETON_UBUNTU=y
-BR2_ROOTFS_POST_CUSTOM_SKELETON_SCRIPT="board/phytium/common/post-custom-skeleton-ubuntu-20.04.sh"
+BR2_ROOTFS_POST_CUSTOM_SKELETON_SCRIPT="board/phytium/common/post-custom-skeleton-ubuntu.sh"
 BR2_ROOTFS_POST_BUILD_SCRIPT="board/phytium/common/post-build.sh"
 BR2_INIT_NONE=y
 BR2_ENABLE_LOCALE_PURGE=n

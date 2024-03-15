@@ -1,7 +1,5 @@
 #!/usr/bin/env bash
 
-distro=focal
-
 trap recover_from_ctrl_c INT
 
 recover_from_ctrl_c()
@@ -74,7 +72,7 @@ do_distrorfs_first_stage() {
     if [ ! -d $RFSDIR/debootstrap ]; then
         echo "testdeboot"
 	export LANG=en_US.UTF-8
-	sudo debootstrap --arch=$1 --foreign focal $RFSDIR  https://mirrors.tuna.tsinghua.edu.cn/ubuntu-ports
+	sudo debootstrap --arch=$1 --foreign $4 $RFSDIR  https://mirrors.tuna.tsinghua.edu.cn/ubuntu-ports
 
 	[ $1 != amd64 -a ! -f $RFSDIR/usr/bin/qemu-${tgtarch}-static ] && sudo cp $(which qemu-${tgtarch}-static) $RFSDIR/usr/bin
 	echo "installing for second-stage ..."
@@ -90,7 +88,7 @@ do_distrorfs_first_stage() {
 	sudo chroot $RFSDIR dpkg --configure -a
     fi
 
-    sudo chroot $RFSDIR ubuntu-package-installer $1 $distro $5 $3 $6 $7
+    sudo chroot $RFSDIR ubuntu-package-installer $1 $4 $5 $3 $6 $7
 	if [ "x$?" != "x0" ]; then
 		 do_recover_from_error "ubuntu-package-installer failed"
 		exit 1
@@ -108,12 +106,12 @@ do_distrorfs_first_stage() {
         chmod +rw -R $RFSDIR/var/lib/snapd/
     fi
 
-    if [ $distro = focal ]; then
+    if [ $4 = focal ]; then
 	echo Ubuntu,20.04 | tee $RFSDIR/etc/.firststagedone 1>/dev/null
-    elif [ $distro = bionic ]; then
-	echo Ubuntu,18.04.5 | tee $RFSDIR/etc/.firststagedone 1>/dev/null
+    elif [ $4 = jammy ]; then
+	echo Ubuntu,22.04 | tee $RFSDIR/etc/.firststagedone 1>/dev/null
     fi
-    setup_distribution_info $5 $2 $1
+    setup_distribution_info $5 $2 $1 $4
 
     #rm $RFSDIR/etc/apt/apt.conf
     rm $RFSDIR/dev/* -rf
@@ -123,6 +121,7 @@ setup_distribution_info () {
     DISTROTYPE=$1
     RFSDIR=$2
     tarch=$3
+    distro=$4
     distroname=`head -1 $RFSDIR/etc/.firststagedone | cut -d, -f1`
     distroversion=`head -1 $RFSDIR/etc/.firststagedone | cut -d, -f2`
     releaseversion="$distroname (based on $DISTROTYPE-$distroversion-base) ${tarch}"
@@ -156,7 +155,7 @@ setup_distribution_info () {
         tgtfile=$RFSDIR/usr/lib/os-release
         echo NAME=\"$distroname\" > $tgtfile
         echo VERSION=${DISTROTYPE}-$distroversion >> $tgtfile
-        echo ID=Phytium >> $tgtfile
+        echo ID=ubuntu >> $tgtfile
         echo VERSION_ID=$distroversion >> $tgtfile
         echo PRETTY_NAME=\"Ubuntu Built with Buildroot, based on Ubuntu $distroversion LTS\" >> $tgtfile
         echo VERSION_CODENAME=$distro >> $tgtfile
@@ -168,11 +167,7 @@ setup_distribution_info () {
 
 plat_name()
 {
-	if grep -Eq "^BR2_PACKAGE_XORG_ROGUE_UMLIBS=y$" ${BR2_CONFIG}; then
-		echo "phytiumX100"
-	else
-		echo "phytium"
-	fi
+	echo "phytium"
 }
 
 arch_type()
@@ -193,6 +188,14 @@ full_rtf()
 	fi
 }
 
+ubuntu_distro()
+{
+	if grep -Eq "^BR2_ROOTFS_SKELETON_UBUNTU_FOCAL=y$" ${BR2_CONFIG}; then
+		echo "focal"
+	else
+		echo "jammy"
+	fi
+}
 
 main()
 {
@@ -200,14 +203,12 @@ main()
 	rm -rf $1/*
 
 	# run first stage do_distrorfs_first_stage arm64 ${1} ubuntu-additional_packages_list focal ubuntu
-	do_distrorfs_first_stage $(arch_type) ${1} ubuntu-additional_packages_list focal ubuntu $(plat_name) $(full_rtf)
+	do_distrorfs_first_stage $(arch_type) ${1} ubuntu-additional_packages_list $(ubuntu_distro) ubuntu $(plat_name) $(full_rtf)
 
 	# change the hostname to "platforms-Ubuntu"
 	echo $(plat_name)-Ubuntu > ${1}/etc/hostname
 
-	if [ $distro = focal ]; then
-		sed -i "s/float(n\[0\])/float(n[0].split()[0])/" ${1}/usr/share/pyshared/lsb_release.py
-	fi
+	sed -i "s/float(n\[0\])/float(n[0].split()[0])/" ${1}/usr/share/pyshared/lsb_release.py
 
 	exit $?
 }
