@@ -1,6 +1,10 @@
 # phytium-linux-buildroot
 Buildroot是一种简单、高效且易于使用的工具，可以通过交叉编译生成嵌入式Linux系统。Buildroot的用户手册位于docs/manual/manual.pdf。  
-phytium-linux-buildroot基于Buildroot，适配了飞腾嵌入式CPU、桌面CPU相关开发板，支持ubuntu文件系统、debian文件系统、initrd文件系统、基于busybox最小文件系统的编译。
+phytium-linux-buildroot基于Buildroot，适配了飞腾E2000，D2000，FT-2000/4等CPU和X100套片，支持ubuntu文件系统、debian文件系统、initrd文件系统、基于busybox最小文件系统的编译。
+
+# 预备知识
+Buildroot涉及了rootfs、make、Kconfig、Linux command、Shell scripts、U-Boot、Linux kernel、dts等相关知识，了解与熟悉它们有助于Buildroot的使用。  
+了解上述知识，可以参考Wiki：[相关知识与学习链接](https://gitee.com/phytium_embedded/phytium-linux-buildroot/wikis/%E7%9B%B8%E5%85%B3%E7%9F%A5%E8%AF%86%E4%B8%8E%E5%AD%A6%E4%B9%A0%E9%93%BE%E6%8E%A5)
 
 # 开发环境
 ## 系统要求
@@ -60,6 +64,7 @@ config文件是功能扩展配置文件，具体的文件及功能如下：
 | config | 功能 |
 |------------------------|--------|
 | linux_xxx.config | 内核配置文件，含有linux 4.19、4.19 rt和5.10 rt内核版本 |
+| ubuntu_20.04.config | Ubuntu20.04 |
 | desktop.config | XFCE桌面 |
 | e2000_optee.config | Phytium-optee |
 | xenomai_xxx.config | cobalt_4.19、cobalt_5.10、mercury_4.19和mercury_5.10 |
@@ -67,14 +72,15 @@ config文件是功能扩展配置文件，具体的文件及功能如下：
 | jailhouse.config | jailhouse |
 | x100.config | X100 |
 | qt5_eglfs.config | 无桌面qt5 eglfs，需要x100.config的支持 |
+| openamp_xxx.config | OpenAMP |
 | phytiumpi_sdcard.config | 飞腾派配置文件 |
 ## 配置文件的组合
 defconfig可以和config文件进行组合，用以扩展特定的功能，defconfig与config的组合关系如下：
 | deconfig | config |
 |------------------------|--------|
-| phytium_ubuntu_defconfig | linux_xxx.config、desktop.config、e2000_optee.config、xenomai_xxx.config、ethercat.config、jailhouse.config、x100.config、qt5_eglfs.config、phytiumpi_sdcard.config |
-| phytium_debian_defconfig | linux_xxx.config、desktop.config、e2000_optee.config、xenomai_xxx.config、ethercat.config、jailhouse.config、x100.config、qt5_eglfs.config、phytiumpi_sdcard.config |
-| phytium_defconfig | linux_xxx.config、e2000_optee.config、phytiumpi_sdcard.config、xenomai_xxx.config、ethercat.config、jailhouse.config |
+| phytium_ubuntu_defconfig | linux_xxx.config、ubuntu_20.04.config、desktop.config、e2000_optee.config、xenomai_xxx.config、ethercat.config、jailhouse.config、x100.config、qt5_eglfs.config、openamp_xxx.config、phytiumpi_sdcard.config |
+| phytium_debian_defconfig | linux_xxx.config、desktop.config、e2000_optee.config、xenomai_xxx.config、ethercat.config、jailhouse.config、x100.config、qt5_eglfs.config、openamp_xxx.config、phytiumpi_sdcard.config |
+| phytium_defconfig | linux_xxx.config、e2000_optee.config、phytiumpi_sdcard.config、xenomai_xxx.config、ethercat.config、jailhouse.config、openamp_xxx.config |
 | phytium_initrd_defconfig |  |
 
 # 编译文件系统
@@ -110,6 +116,15 @@ configs/linux_4.19_rt.config
 configs/linux_5.10_rt.config
 ```
 这三个文件分别对应于linux 4.19，linux 4.19 rt，linux 5.10 rt内核。  
+（2）编译  
+`$ make`  
+（3）镜像的输出位置  
+生成的根文件系统、内核、img 镜像位于output/images目录。
+
+### 更换Ubuntu版本
+使用phytium_ubuntu_defconfig编译的Ubuntu系统，默认版本是Ubuntu22.04，如果需要编译Ubuntu20.04请执行：  
+（1）使用phytium_ubuntu_defconfig作为基础配置项，合并支持Ubuntu20.04的配置：  
+`$ ./support/kconfig/merge_config.sh configs/phytium_ubuntu_defconfig configs/ubuntu_20.04.config`  
 （2）编译  
 `$ make`  
 （3）镜像的输出位置  
@@ -239,6 +254,23 @@ $ make
 qt5相关的文件被安装到根文件系统的/usr目录：
 头文件安装到/usr/include/qt5，库安装到/usr/lib，plugins安装到/usr/lib/qt/plugins，examples安装到/usr/lib/qt/examples。
 
+### 支持OpenAMP
+本项目还支持编译OpenAMP，手动编译OpenAMP裸跑二进制镜像请参考：`https://gitee.com/phytium_embedded/phytium-standalone-sdk` ，
+手动编译OpenAMP FreeRTOS二进制镜像请参考：`https://gitee.com/phytium_embedded/phytium-free-rtos-sdk`  
+Buildroot中集成了OpenAMP裸跑二进制镜像和OpenAMP FreeRTOS二进制镜像，支持将OpenAMP二进制镜像、用户空间测试程序编译并安装到系统上，OpenAMP支持linux 4.19，linux 5.10内核。如果需要编译OpenAMP请执行：   
+（1）根据自己开发板的CPU型号，修改configs/openamp_standalone.config中的变量BR2_PACKAGE_PHYTIUM_STANDALONE_CPU_NAME，
+以及configs/openamp_free_rtos.config中的变量BR2_PACKAGE_PHYTIUM_FREE_RTOS_CPU_NAME，支持的值有”e2000q”, “phytiumpi”, “d2000”, “ft2004”。  
+（2）使用phytium_debian_defconfig、phytium_ubuntu_defconfig或phytium_defconfig作为基础配置项，合并支持openamp的配置：  
+`./support/kconfig/merge_config.sh configs/phytium_xxx_defconfig configs/openamp_xxx.config`   
+其中，`openamp_xxx.config`为`openamp_standalone.config`或`openamp_free_rtos.config`。  
+（3）编译  
+`$ make`  
+（4）镜像的输出位置  
+生成的根文件系统、内核、img 镜像位于output/images目录。  
+（5）文件的安装路径  
+将OpenAMP二进制镜像openamp_core0.elf安装到/lib/firmware；用户空间测试程序安装到/usr/bin。  
+关于OpenAMP的使用方法等更多信息，请参考`https://gitee.com/phytium_embedded/phytium-embedded-docs/tree/master/open-amp`  
+
 ### initrd
 initrd支持E2000和D2000开发板，如果需要使用initrd，请按照以下步骤编译：  
 （1）配置及编译initrd  
@@ -347,6 +379,7 @@ $ sudo umount /dev/sdb2
 SATA盘：  
 ```
 =>setenv bootargs console=ttyAMA1,115200  audit=0 earlycon=pl011,0x2800d000 root=/dev/sda2 rw;
+=>saveenv;
 =>fatload scsi 0:1 0x90100000 Image;
 =>fatload scsi 0:1 0x90000000 e2000q-demo-board.dtb;
 =>booti 0x90100000 - 0x90000000
@@ -354,11 +387,13 @@ SATA盘：
 U盘：
 ```
 =>setenv bootargs console=ttyAMA1,115200  audit=0 earlycon=pl011,0x2800d000 root=/dev/sda2 rootdelay=5 rw;
+=>saveenv;
 =>usb start
 =>fatload usb 0:1 0x90100000 Image;
 =>fatload usb 0:1 0x90000000 e2000q-demo-board.dtb;
 =>booti 0x90100000 - 0x90000000
 ```
+注：由于执行了saveenv命令，下次启动时不用执行第一条setenv bootargs命令。
 
 ### UEFI启动系统
 如果是使用img 镜像安装系统，将存储设备接到开发板，启动开发板电源，即可自动启动系统。  
@@ -441,12 +476,12 @@ $ make
 1. 下载ubuntu及debian太慢或报错？  
 目前下载ubuntu及debian的源为清华大学镜像，如果遇到下载很慢，或者下载报错：
 `E: Unable to fetch some archives, maybe run apt-get update or try with --fix-missing?`
-从而导致编译的phytium_e2000_debian_desktop_defconfig或phytium_e2000_ubuntu_desktop_defconfig没有桌面问题，
+从而导致编译的带Xfce桌面的系统没有桌面等问题，
 请将清华源更换为中科大源，即将以下文件
 ```
-board/phytium/common/post-custom-skeleton-ubuntu-base-20.04.sh
+board/phytium/common/post-custom-skeleton-ubuntu.sh
 board/phytium/common/ubuntu-package-installer
-board/phytium/common/post-custom-skeleton-debian-base-11.sh
+board/phytium/common/post-custom-skeleton-debian-11.sh
 board/phytium/common/debian-package-installer
 ```
 中的`mirrors.tuna.tsinghua.edu.cn`改为`mirrors.ustc.edu.cn`

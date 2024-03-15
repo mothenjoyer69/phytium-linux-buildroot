@@ -34,10 +34,10 @@ do_distrorfs_second_stage() {
     asl=/etc/apt/sources.list
     rm -f $asl
     cat <<-EOF > $asl
-	deb http://mirrors.tuna.tsinghua.edu.cn/ubuntu-ports/ focal main restricted universe multiverse
-	deb http://mirrors.tuna.tsinghua.edu.cn/ubuntu-ports/ focal-updates main restricted universe multiverse
-	deb http://mirrors.tuna.tsinghua.edu.cn/ubuntu-ports/ focal-backports main restricted universe multiverse
-	deb http://mirrors.tuna.tsinghua.edu.cn/ubuntu-ports/ focal-security main restricted universe multiverse
+	deb http://mirrors.tuna.tsinghua.edu.cn/ubuntu-ports/ $2 main restricted universe multiverse
+	deb http://mirrors.tuna.tsinghua.edu.cn/ubuntu-ports/ $2-updates main restricted universe multiverse
+	deb http://mirrors.tuna.tsinghua.edu.cn/ubuntu-ports/ $2-backports main restricted universe multiverse
+	deb http://mirrors.tuna.tsinghua.edu.cn/ubuntu-ports/ $2-security main restricted universe multiverse
 	EOF
     chmod +777 /tmp
     DEBIAN_FRONTEND=noninteractive DEBCONF_NONINTERACTIVE_SEEN=true LC_ALL=C LANGUAGE=C LANG=C \
@@ -60,20 +60,23 @@ do_distrorfs_second_stage() {
 
     echo installed additional packages.
     if [ $6 = desktop ]; then
-	for pkg in xfce4 ukui-greeter firefox; do
+	for pkg in xfce4 ukui-greeter; do
                 DEBIAN_FRONTEND=noninteractive apt -y install $pkg || true
 	done
-    	if [ $5 = phytiumX100 ]; then 
-        	mkdir -p /usr/local/var/log
-		sed -i '1 a /usr/local/lib' /etc/ld.so.conf.d/aarch64-linux-gnu.conf
-		ldconfig
-        	ln -sf /usr/local/bin/Xorg  /usr/bin/X
-		sed -i '2 a rm -rf /home/*/.config/xfce4/xfconf/xfce-perchannel-xml/xfwm4.xml' /etc/X11/Xsession.d/55xfce4-session
-		sed -i '13 a Environment="LD_LIBRARY_PATH=/usr/local/lib"' /lib/systemd/system/lightdm.service
-		gpasswd -a lightdm render
-	        gpasswd -a lightdm video
-        	gpasswd -a lightdm audio
+	if [ $2 = jammy ]; then
+		sed -i 's/debian-x-terminal-emulator/gnome-terminal/g' /etc/xdg/xfce4/helpers.rc || true
+		DEBIAN_FRONTEND=noninteractive apt -y install software-properties-common || true
+		DEBIAN_FRONTEND=noninteractive add-apt-repository -y ppa:mozillateam/ppa || true
+		sed -i 's/ppa.launchpadcontent.net/launchpad.proxy.ustclug.org/g' /etc/apt/sources.list.d/mozillateam-*.list && \
+		DEBIAN_FRONTEND=noninteractive apt -y update || true
+		cat <<-EOF > /etc/apt/preferences.d/mozillateamppa
+		Package: firefox
+		Pin: release o=LP-PPA-mozillateam
+		Pin-Priority: 501
+		EOF
 	fi
+	DEBIAN_FRONTEND=noninteractive apt -y install firefox || true
+
 	usermod -a -G video,render,audio user
 	
 	ln -sf /lib/systemd/system/lightdm.service /etc/systemd/system/display-manager.service
@@ -82,10 +85,6 @@ do_distrorfs_second_stage() {
 	echo 'greeter-session=ukui-greeter'  >> /etc/lightdm/lightdm.conf
 	echo 'user-session=xfce'  >> /etc/lightdm/lightdm.conf
 
-    fi
-    if [ $5 = phytium ]; then
-	echo 'defaults.pcm.!card phytiumpe220xi2'  >> /etc/asound.conf
-	echo 'defaults.ctl.!card phytiumpe220xi2'  >> /etc/asound.conf
     fi
     # clean cached packages
     apt-get clean

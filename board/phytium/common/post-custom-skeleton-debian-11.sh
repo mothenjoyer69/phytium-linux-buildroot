@@ -154,7 +154,7 @@ setup_distribution_info () {
         tgtfile=$RFSDIR/usr/lib/os-release
         echo NAME=\"$distroname\" > $tgtfile
         echo VERSION=${DISTROTYPE}-$distroversion >> $tgtfile
-        echo ID=Phytium >> $tgtfile
+        echo ID=debian >> $tgtfile
         echo VERSION_ID=$distroversion >> $tgtfile
         echo PRETTY_NAME=\"Ubuntu Built with Buildroot, based on Ubuntu $distroversion LTS\" >> $tgtfile
         echo VERSION_CODENAME=$distro >> $tgtfile
@@ -166,11 +166,7 @@ setup_distribution_info () {
 
 plat_name()
 {
-	if grep -Eq "^BR2_PACKAGE_XORG_ROGUE_UMLIBS=y$" ${BR2_CONFIG}; then
-		echo "phytiumX100"
-	else
-		echo "phytium"
-	fi
+	echo "phytium"
 }
 
 arch_type()
