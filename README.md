@@ -29,7 +29,6 @@ Buildroot被设计为在x86 Linux系统上运行，我们只支持在ubuntu20.04
 – unzip
 – rsync
 – file (must be in /usr/bin/file)
-– device-tree-compiler
 – bc
 • Source fetching tools:
 – wget
