@@ -10,13 +10,16 @@ EOF
 }
 
 # Parse arguments and put into argument list of the script
-opts="$(getopt -n "${0##*/}" -o c: -- "$@")" || exit $?
+opts="$(getopt -n "${0##*/}" -o c:d: -- "$@")" || exit $?
 eval set -- "$opts"
 
 while true ; do
 	case "$1" in
 	-c)
 	  GENIMAGE_CFG="${2}";
+	  shift 2 ;;
+	-d)
+	  DTB="${2}";
 	  shift 2 ;;
 	--) # Discard all non-option parameters
 	  shift 1;
@@ -34,6 +37,16 @@ ROOTPATH=${ROOTPATH-${WORKDIR}/root}
 GENIMAGE_TMP=${GENIMAGE_TMP-${WORKDIR}/genimage.tmp}
 INPUTPATH=${INPUTPATH-${WORKDIR}/input}
 OUTPUTPATH=${OUTPUTPATH-${WORKDIR}/images}
+
+# sd image
+if grep -q "fitImage" ${GENIMAGE_CFG}; then
+	if [ ! -e ${INPUTPATH}/Image.gz ]; then
+		cat ${INPUTPATH}/Image | gzip -n -f -9 > ${INPUTPATH}/Image.gz
+	fi
+	cp ${WORKDIR}/kernel.its ${INPUTPATH}/kernel.its
+	sed -i "s/phytiumpi_firefly.dtb/${DTB}/g" ${INPUTPATH}/kernel.its
+	mkimage_phypi -f ${INPUTPATH}/kernel.its ${INPUTPATH}/fitImage
+fi
 
 rm -rf "${GENIMAGE_TMP}"
 
