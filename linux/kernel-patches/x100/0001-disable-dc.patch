@@ -1,6 +1,6 @@
-From 84e6cbf229bf9fb67f0f7b5bf96ac247c8e4872e Mon Sep 17 00:00:00 2001
+From 49cd7fd9e836d96991def4da63bc2f4ad9f76eba Mon Sep 17 00:00:00 2001
 From: weishanshan1084 <weishanshan1084@phytium.com.cn>
-Date: Thu, 28 Dec 2023 11:42:27 +0800
+Date: Tue, 23 Apr 2024 09:41:49 +0800
 Subject: [PATCH] disable dc
 
 Signed-off-by: weishanshan1084 <weishanshan1084@phytium.com.cn>
@@ -17,7 +17,7 @@ Signed-off-by: weishanshan1084 <weishanshan1084@phytium.com.cn>
  9 files changed, 9 insertions(+), 9 deletions(-)
 
 diff --git a/arch/arm64/boot/dts/phytium/e2000d-chillipi-edu-board.dts b/arch/arm64/boot/dts/phytium/e2000d-chillipi-edu-board.dts
-index 28a1f0d47..d4283b24a 100644
+index 0ab55a50ff..7da2850bca 100644
 --- a/arch/arm64/boot/dts/phytium/e2000d-chillipi-edu-board.dts
 +++ b/arch/arm64/boot/dts/phytium/e2000d-chillipi-edu-board.dts
 @@ -311,7 +311,7 @@ &i2s0 {
@@ -30,7 +30,7 @@ index 28a1f0d47..d4283b24a 100644
  
  &i2s_dp1 {
 diff --git a/arch/arm64/boot/dts/phytium/e2000d-demo-board.dts b/arch/arm64/boot/dts/phytium/e2000d-demo-board.dts
-index 63f54c4cd..6eabc2bed 100644
+index 681e7b1e53..1f63817f69 100644
 --- a/arch/arm64/boot/dts/phytium/e2000d-demo-board.dts
 +++ b/arch/arm64/boot/dts/phytium/e2000d-demo-board.dts
 @@ -251,7 +251,7 @@ &i2s0 {
@@ -43,7 +43,7 @@ index 63f54c4cd..6eabc2bed 100644
  
  &i2s_dp1 {
 diff --git a/arch/arm64/boot/dts/phytium/e2000d-miniitx-board.dts b/arch/arm64/boot/dts/phytium/e2000d-miniitx-board.dts
-index e85d27a82..1637daa93 100644
+index 6f38e532a2..4ffdf093e4 100644
 --- a/arch/arm64/boot/dts/phytium/e2000d-miniitx-board.dts
 +++ b/arch/arm64/boot/dts/phytium/e2000d-miniitx-board.dts
 @@ -279,7 +279,7 @@ &sata1 {
@@ -56,7 +56,7 @@ index e85d27a82..1637daa93 100644
      edp_mask = [00];
  };
 diff --git a/arch/arm64/boot/dts/phytium/e2000d-power-board.dts b/arch/arm64/boot/dts/phytium/e2000d-power-board.dts
-index afefcc7e7..c65a0da69 100755
+index 1726a84fa7..fee349c8ac 100755
 --- a/arch/arm64/boot/dts/phytium/e2000d-power-board.dts
 +++ b/arch/arm64/boot/dts/phytium/e2000d-power-board.dts
 @@ -162,7 +162,7 @@ &macb3 {
@@ -69,7 +69,7 @@ index afefcc7e7..c65a0da69 100755
  
  &can0 {
 diff --git a/arch/arm64/boot/dts/phytium/e2000q-come-board.dts b/arch/arm64/boot/dts/phytium/e2000q-come-board.dts
-index 804146468..99896e6c6 100755
+index 1ce5c0034d..6670686ff6 100755
 --- a/arch/arm64/boot/dts/phytium/e2000q-come-board.dts
 +++ b/arch/arm64/boot/dts/phytium/e2000q-come-board.dts
 @@ -229,7 +229,7 @@ &hda0 {
@@ -82,7 +82,7 @@ index 804146468..99896e6c6 100755
  	edp_mask = [00];
  };
 diff --git a/arch/arm64/boot/dts/phytium/e2000q-demo-board.dts b/arch/arm64/boot/dts/phytium/e2000q-demo-board.dts
-index a9d892fbb..4e413ad32 100644
+index 71292b08c8..785a3b61d7 100644
 --- a/arch/arm64/boot/dts/phytium/e2000q-demo-board.dts
 +++ b/arch/arm64/boot/dts/phytium/e2000q-demo-board.dts
 @@ -251,7 +251,7 @@ &i2s0 {
@@ -95,7 +95,7 @@ index a9d892fbb..4e413ad32 100644
  
  &i2s_dp0 {
 diff --git a/arch/arm64/boot/dts/phytium/e2000q-edu-board.dts b/arch/arm64/boot/dts/phytium/e2000q-edu-board.dts
-index 5e9dd98c0..14982ca93 100755
+index 96c84e5eab..19afde2a13 100755
 --- a/arch/arm64/boot/dts/phytium/e2000q-edu-board.dts
 +++ b/arch/arm64/boot/dts/phytium/e2000q-edu-board.dts
 @@ -264,7 +264,7 @@ &sata1 {
@@ -108,20 +108,20 @@ index 5e9dd98c0..14982ca93 100755
  	edp_mask = [00];
  };
 diff --git a/arch/arm64/boot/dts/phytium/e2000q-miniitx-board.dts b/arch/arm64/boot/dts/phytium/e2000q-miniitx-board.dts
-index e2adaa4d5..d362d2517 100644
+index 26c25c1603..9d91bd9f45 100644
 --- a/arch/arm64/boot/dts/phytium/e2000q-miniitx-board.dts
 +++ b/arch/arm64/boot/dts/phytium/e2000q-miniitx-board.dts
-@@ -223,7 +223,7 @@ &dc0 {
-               <0x0 0xf4000000 0x0 0x4000000>; // (optional)
- 	pipe_mask = [03];
- 	edp_mask = [00];
+@@ -234,7 +234,7 @@ &dc0 {
+ 	memory-region = <&display_reserved>;
+ 	pipe_mask = /bits/ 8 <0x3>;
+ 	edp_mask = /bits/ 8 <0x0>;
 -	status = "okay";
 +	status = "disabled";
  };
  
  &i2s0 {
 diff --git a/arch/arm64/boot/dts/phytium/e2000q-vpx-board.dts b/arch/arm64/boot/dts/phytium/e2000q-vpx-board.dts
-index ce2bc39bc..1f965cf82 100755
+index c3a6950a46..367b136ef7 100755
 --- a/arch/arm64/boot/dts/phytium/e2000q-vpx-board.dts
 +++ b/arch/arm64/boot/dts/phytium/e2000q-vpx-board.dts
 @@ -231,7 +231,7 @@ &macb3 {
