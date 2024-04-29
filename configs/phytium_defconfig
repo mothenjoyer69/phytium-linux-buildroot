@@ -25,7 +25,6 @@ BR2_TARGET_ROOTFS_EXT2_SIZE="2G"
 BR2_ROOTFS_POST_IMAGE_SCRIPT="board/phytium/post-image.sh support/scripts/genimage.sh"
 BR2_ROOTFS_POST_SCRIPT_ARGS="-c board/phytium/genimage-5.10.cfg"
 
-
 # Bootloader
 BR2_TARGET_GRUB2=y
 
@@ -39,12 +38,12 @@ BR2_LINUX_KERNEL=y
 BR2_LINUX_KERNEL_CUSTOM_GIT=y
 BR2_LINUX_KERNEL_CUSTOM_REPO_URL="ssh://git@gitlab.phytium.com.cn:12022/embedded/linux/linux-kernel.git"
 # kernel 5.10
-BR2_LINUX_KERNEL_CUSTOM_REPO_VERSION="e2f399e2bdf6a22c70ae244c0b2c90395339e165"
+BR2_LINUX_KERNEL_CUSTOM_REPO_VERSION="kernel-5.10_v2.1"
 BR2_LINUX_KERNEL_DEFCONFIG="phytium"
 BR2_LINUX_KERNEL_IMAGE_TARGET_CUSTOM=y
 BR2_LINUX_KERNEL_IMAGE_TARGET_NAME="Image"
 BR2_LINUX_KERNEL_DTS_SUPPORT=y
-BR2_LINUX_KERNEL_INTREE_DTS_NAME="phytium/e2000d-chillipi-edu-board phytium/e2000d-demo-board phytium/e2000d-miniitx-board phytium/e2000d-power-board phytium/e2000q-come-board phytium/e2000q-demo-board phytium/e2000q-edu-board phytium/e2000q-hanwei-board phytium/e2000q-miniitx-board phytium/e2000q-vpx-board phytium/e2000s-demo-board phytium/pd1904-devboard-d4-dsk phytium/pd2008-devboard-dsk phytium/pd2308-demo-a phytium/pd2308-demo-b phytium/ps2316-devboard-16c-dsk phytium/phytiumpi_firefly"
+BR2_LINUX_KERNEL_INTREE_DTS_NAME="phytium/e2000d-chillipi-edu-board phytium/e2000d-demo-board phytium/e2000d-miniitx-board phytium/e2000d-power-board phytium/e2000q-come-board phytium/e2000q-demo-board phytium/e2000q-edu-board phytium/e2000q-hanwei-board phytium/e2000q-miniitx-board phytium/e2000q-vpx-board phytium/e2000s-demo-board phytium/pd1904-devboard-d4-dsk phytium/pd1904c-devboard-d4-dsk phytium/pd2008-devboard-dsk phytium/pd2308-demo-a phytium/pd2308-demo-b phytium/ps2316-devboard-16c-dsk phytium/phytiumpi_firefly"
 BR2_LINUX_KERNEL_NEEDS_HOST_OPENSSL=y
 
 # Target packages
