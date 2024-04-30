@@ -160,6 +160,7 @@ setup_distribution_info () {
         echo VERSION_ID=$distroversion >> $tgtfile
         echo PRETTY_NAME=\"Ubuntu Built with Buildroot, based on Ubuntu $distroversion LTS\" >> $tgtfile
         echo VERSION_CODENAME=$distro >> $tgtfile
+        echo UBUNTU_CODENAME=$distro >> $tgtfile
 
         rm -f $RFSDIR/etc/default/motd-news
         rm -f $RFSDIR/etc/update-motd.d/50-motd-news
