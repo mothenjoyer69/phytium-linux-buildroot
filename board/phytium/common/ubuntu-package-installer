@@ -35,12 +35,30 @@ do_distrorfs_second_stage() {
     # set apt sources list to install additional packages
     asl=/etc/apt/sources.list
     rm -f $asl
-    cat <<-EOF > $asl
+    if [ $2 != noble ]; then
+	cat <<-EOF > $asl
 	deb http://mirrors.tuna.tsinghua.edu.cn/ubuntu-ports/ $2 main restricted universe multiverse
 	deb http://mirrors.tuna.tsinghua.edu.cn/ubuntu-ports/ $2-updates main restricted universe multiverse
 	deb http://mirrors.tuna.tsinghua.edu.cn/ubuntu-ports/ $2-backports main restricted universe multiverse
 	deb http://mirrors.tuna.tsinghua.edu.cn/ubuntu-ports/ $2-security main restricted universe multiverse
 	EOF
+    else
+	echo "# Ubuntu sources have moved to /etc/apt/sources.list.d/ubuntu.sources" > $asl
+	cat <<-EOF > /etc/apt/sources.list.d/ubuntu.sources
+	Types: deb
+	URIs: http://mirrors.tuna.tsinghua.edu.cn/ubuntu-ports
+	Suites: noble noble-updates noble-backports
+	Components: main restricted universe multiverse
+	Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
+
+	Types: deb
+	URIs: http://mirrors.tuna.tsinghua.edu.cn/ubuntu-ports
+	Suites: noble-security
+	Components: main universe restricted multiverse
+	Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
+	EOF
+    fi
+
     chmod +777 /tmp
     DEBIAN_FRONTEND=noninteractive DEBCONF_NONINTERACTIVE_SEEN=true LC_ALL=C LANGUAGE=C LANG=C \
     apt-get -y -o Dpkg::Options::="--force-confdef" -o Dpkg::Options::="--force-confold" update || exit 1
@@ -66,11 +84,11 @@ do_distrorfs_second_stage() {
 	for pkg in xfce4 ukui-greeter; do
                 DEBIAN_FRONTEND=noninteractive apt -y install $pkg || true
 	done
-	if [ $2 = jammy ]; then
+	if [[ $2 = jammy || $2 = noble ]]; then
 		sed -i 's/debian-x-terminal-emulator/gnome-terminal/g' /etc/xdg/xfce4/helpers.rc || true
 		DEBIAN_FRONTEND=noninteractive apt -y install software-properties-common || true
 		DEBIAN_FRONTEND=noninteractive add-apt-repository -y ppa:mozillateam/ppa || true
-		sed -i 's/ppa.launchpadcontent.net/launchpad.proxy.ustclug.org/g' /etc/apt/sources.list.d/mozillateam-*.list && \
+		sed -i 's/ppa.launchpadcontent.net/launchpad.proxy.ustclug.org/g' /etc/apt/sources.list.d/mozillateam-* && \
 		DEBIAN_FRONTEND=noninteractive apt -y update || true
 		cat <<-EOF > /etc/apt/preferences.d/mozillateamppa
 		Package: firefox
@@ -104,6 +122,9 @@ do_distrorfs_second_stage() {
 	sysarch=arm-linux-gnueabihf
     fi
 
+    if dpkg-query -l snapd | grep ii 1>/dev/null; then
+        chmod +rw -R /var/lib/snapd/
+    fi
 
     [ -f /usr/bin/sudo -a ! -u /usr/bin/sudo ] && chmod +s /usr/bin/sudo
     [ -d /var/cache/man ] && chown -R man:root /var/cache/man

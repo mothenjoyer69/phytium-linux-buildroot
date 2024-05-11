@@ -102,15 +102,13 @@ do_distrorfs_first_stage() {
         sudo chmod u+s $f
     done
     sudo chmod u+s $RFSDIR/sbin/unix_chkpwd
- 
-    if dpkg-query -l snapd | grep ii 1>/dev/null; then
-        chmod +rw -R $RFSDIR/var/lib/snapd/
-    fi
 
     if [ $4 = focal ]; then
 	echo Ubuntu,20.04 | tee $RFSDIR/etc/.firststagedone 1>/dev/null
     elif [ $4 = jammy ]; then
 	echo Ubuntu,22.04 | tee $RFSDIR/etc/.firststagedone 1>/dev/null
+    elif [ $4 = noble ]; then
+	echo Ubuntu,24.04 | tee $RFSDIR/etc/.firststagedone 1>/dev/null
     fi
     setup_distribution_info $5 $2 $1 $4
 
@@ -157,9 +155,11 @@ setup_distribution_info () {
         echo NAME=\"$distroname\" > $tgtfile
         echo VERSION=${DISTROTYPE}-$distroversion >> $tgtfile
         echo ID=ubuntu >> $tgtfile
+        echo ID_LIKE=debian >> $tgtfile
         echo VERSION_ID=$distroversion >> $tgtfile
         echo PRETTY_NAME=\"Ubuntu Built with Buildroot, based on Ubuntu $distroversion LTS\" >> $tgtfile
         echo VERSION_CODENAME=$distro >> $tgtfile
+        echo UBUNTU_CODENAME=$distro >> $tgtfile
 
         rm -f $RFSDIR/etc/default/motd-news
         rm -f $RFSDIR/etc/update-motd.d/50-motd-news
@@ -193,8 +193,10 @@ ubuntu_distro()
 {
 	if grep -Eq "^BR2_ROOTFS_SKELETON_UBUNTU_FOCAL=y$" ${BR2_CONFIG}; then
 		echo "focal"
-	else
+	elif grep -Eq "^BR2_ROOTFS_SKELETON_UBUNTU_JAMMY=y$" ${BR2_CONFIG}; then
 		echo "jammy"
+	elif grep -Eq "^BR2_ROOTFS_SKELETON_UBUNTU_NOBLE=y$" ${BR2_CONFIG}; then
+		echo "noble"
 	fi
 }
 
@@ -208,8 +210,6 @@ main()
 
 	# change the hostname to "platforms-Ubuntu"
 	echo $(plat_name)-Ubuntu > ${1}/etc/hostname
-
-	sed -i "s/float(n\[0\])/float(n[0].split()[0])/" ${1}/usr/share/pyshared/lsb_release.py
 
 	exit $?
 }

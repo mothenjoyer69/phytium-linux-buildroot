@@ -39,7 +39,12 @@ if BR2_ROOTFS_SKELETON_UBUNTU
 
 choice
 	prompt "Choose Ubuntu version"
-	default BR2_ROOTFS_SKELETON_UBUNTU_JAMMY
+	default BR2_ROOTFS_SKELETON_UBUNTU_NOBLE
+
+config BR2_ROOTFS_SKELETON_UBUNTU_NOBLE
+	bool "Ubuntu 24.04"
+	help
+	  Ubuntu 24.04 LTS (Noble Numbat)
 
 config BR2_ROOTFS_SKELETON_UBUNTU_JAMMY
 	bool "Ubuntu 22.04"
