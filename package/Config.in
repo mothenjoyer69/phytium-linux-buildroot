@@ -254,6 +254,7 @@ menu "Filesystem and flash utilities"
 	source "package/zerofree/Config.in"
 	source "package/zfs/Config.in"
 	source "package/rootfs-chown/Config.in"
+	source "package/kernel-headers/Config.in"
 endmenu
 
 menu "Fonts, cursors, icons, sounds and themes"
