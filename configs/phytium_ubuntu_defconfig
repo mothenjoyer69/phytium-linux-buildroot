@@ -34,7 +34,7 @@ BR2_LINUX_KERNEL=y
 BR2_LINUX_KERNEL_CUSTOM_GIT=y
 BR2_LINUX_KERNEL_CUSTOM_REPO_URL="ssh://git@gitlab.phytium.com.cn:12022/embedded/linux/linux-kernel.git"
 # kernel 6.6
-BR2_LINUX_KERNEL_CUSTOM_REPO_VERSION="994733b556f95fd6c9e9dc6acd8a7f9e3f5d5c4c"
+BR2_LINUX_KERNEL_CUSTOM_REPO_VERSION="6dc15619550bd703412fcff4cd3052987f39253e"
 BR2_LINUX_KERNEL_INTREE_DTS_NAME="phytium/pd1904-devboard-d4-dsk phytium/pd1904c-devboard-d4-dsk phytium/pd2008-devboard-dsk phytium/pd2308-demo-a phytium/pd2308-demo-b phytium/pe2201-demo-ddr4 phytium/pe2202-chillipi-edu-board phytium/pe2202-demo-ddr4-local phytium/pe2202-demo-ddr4 phytium/pe2202-miniitx-board phytium/pe2202-power-board phytium/pe2204-come-board phytium/pe2204-demo-ddr4-local phytium/pe2204-demo-ddr4 phytium/pe2204-edu-board phytium/pe2204-hanwei-board phytium/pe2204-miniitx-board phytium/pe2204-vpx-board phytium/phytiumpi_firefly phytium/ps2316-devboard-16c-dsk"
 BR2_LINUX_KERNEL_DTS_SUPPORT=y
 BR2_LINUX_KERNEL_DEFCONFIG="phytium"
