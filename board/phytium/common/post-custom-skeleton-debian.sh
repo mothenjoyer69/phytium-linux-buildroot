@@ -1,7 +1,5 @@
 #!/usr/bin/env bash
 
-distro=bullseye
-
 trap recover_from_ctrl_c INT
 
 recover_from_ctrl_c()
@@ -57,7 +55,7 @@ do_distrorfs_first_stage() {
         exit 1
     fi
 
-    sudo chown 0:0  $RFSDIR
+    sudo chown 0:0 $RFSDIR
     sudo mkdir -p $2/usr/local/bin
     sudo cp -f board/phytium/common/debian-package-installer $RFSDIR/usr/local/bin/
     packages_list=board/phytium/common/$3
@@ -75,7 +73,7 @@ do_distrorfs_first_stage() {
     if [ ! -d $RFSDIR/debootstrap ]; then
         echo "testdeboot"
 	export LANG=en_US.UTF-8
-	sudo debootstrap --keyring=board/phytium/common/debian-archive-bullseye-stable.gpg --arch=$1 --foreign bullseye $RFSDIR  https://mirrors.tuna.tsinghua.edu.cn/debian/
+	sudo debootstrap --keyring=board/phytium/common/debian-archive-$4-stable.gpg --arch=$1 --foreign $4 $RFSDIR https://mirrors.tuna.tsinghua.edu.cn/debian/
 
 	[ $1 != amd64 -a ! -f $RFSDIR/usr/bin/qemu-${tgtarch}-static ] && sudo cp $(which qemu-${tgtarch}-static) $RFSDIR/usr/bin
 	echo "installing for second-stage ..."
@@ -91,7 +89,7 @@ do_distrorfs_first_stage() {
 	sudo chroot $RFSDIR dpkg --configure -a
     fi
 
-    sudo chroot $RFSDIR debian-package-installer $1 $distro $5 $3 $6 $7
+    sudo chroot $RFSDIR debian-package-installer $1 $4 $5 $3 $6 $7
 	if [ "x$?" != "x0" ]; then
 		 do_recover_from_error "debian-package-installer failed"
 		exit 1
@@ -105,21 +103,22 @@ do_distrorfs_first_stage() {
     done
     sudo chmod u+s $RFSDIR/sbin/unix_chkpwd
 
-    if [ $distro = bullseye ]; then
-	echo debian,11 | tee $RFSDIR/etc/.firststagedone 1>/dev/null
-    elif [ $distro = bionic ]; then
-	echo Ubuntu,18.04.5 | tee $RFSDIR/etc/.firststagedone 1>/dev/null
+    if [ $4 = bullseye ]; then
+	echo Debian GNU/Linux,11 | tee $RFSDIR/etc/.firststagedone 1>/dev/null
+    elif [ $4 = bookworm ]; then
+	echo Debian GNU/Linux,12 | tee $RFSDIR/etc/.firststagedone 1>/dev/null
     fi
-    setup_distribution_info $5 $2 $1
+    setup_distribution_info $5 $2 $1 $4
 
     #rm $RFSDIR/etc/apt/apt.conf
-    sudo rm $RFSDIR/dev/* -rf
+    rm $RFSDIR/dev/* -rf
 }
 
 setup_distribution_info () {
     DISTROTYPE=$1
     RFSDIR=$2
     tarch=$3
+    distro=$4
     distroname=`head -1 $RFSDIR/etc/.firststagedone | cut -d, -f1`
     distroversion=`head -1 $RFSDIR/etc/.firststagedone | cut -d, -f2`
     releaseversion="$distroname (based on $DISTROTYPE-$distroversion-base) ${tarch}"
@@ -130,7 +129,7 @@ setup_distribution_info () {
         tail -1 $RFSDIR/etc/.firststagedone >> $RFSDIR/etc/buildinfo
     fi
 
-    if [ $DISTROTYPE = ubuntu ]; then
+    if [ $DISTROTYPE = debian ]; then
         echo $distroname $1-$distroversion > $RFSDIR/etc/issue
         echo $distroname $1-$distroversion > $RFSDIR/etc/issue.net
 
@@ -155,7 +154,7 @@ setup_distribution_info () {
         echo VERSION=${DISTROTYPE}-$distroversion >> $tgtfile
         echo ID=debian >> $tgtfile
         echo VERSION_ID=$distroversion >> $tgtfile
-        echo PRETTY_NAME=\"Ubuntu Built with Buildroot, based on Ubuntu $distroversion LTS\" >> $tgtfile
+        echo PRETTY_NAME=\"Debian Built with Buildroot, based on Debian GNU/Linux $distroversion\" >> $tgtfile
         echo VERSION_CODENAME=$distro >> $tgtfile
 
         rm -f $RFSDIR/etc/default/motd-news
@@ -186,13 +185,22 @@ full_rtf()
 	fi
 }
 
+debian_distro()
+{
+	if grep -Eq "^BR2_ROOTFS_SKELETON_DEBIAN_BULLSEYE=y$" ${BR2_CONFIG}; then
+		echo "bullseye"
+	elif grep -Eq "^BR2_ROOTFS_SKELETON_DEBIAN_BOOKWORM=y$" ${BR2_CONFIG}; then
+		echo "bookworm"
+	fi
+}
+
 main()
 {
 	# $1 - the current rootfs directory, skeleton-custom or target
 	rm -rf $1/*
 
 	# run first stage do_distrorfs_first_stage arm64 ${1} ubuntu-additional_packages_list bullseye debian
-	do_distrorfs_first_stage $(arch_type) ${1} ubuntu-additional_packages_list bullseye debian $(plat_name) $(full_rtf)
+	do_distrorfs_first_stage $(arch_type) ${1} ubuntu-additional_packages_list $(debian_distro) debian $(plat_name) $(full_rtf)
 
 	# change the hostname to "platforms-Ubuntu"
 	echo $(plat_name)-debian > ${1}/etc/hostname

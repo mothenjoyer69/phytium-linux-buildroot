@@ -65,6 +65,26 @@ config BR2_ROOTFS_SKELETON_DEBIAN
         help
           Custom target skeleton is debian.
 
+if BR2_ROOTFS_SKELETON_DEBIAN
+
+choice
+	prompt "Choose Debian version"
+	default BR2_ROOTFS_SKELETON_DEBIAN_BOOKWORM
+
+config BR2_ROOTFS_SKELETON_DEBIAN_BOOKWORM
+	bool "Debian 12"
+	help
+	  Debian 12 (bookworm)
+
+config BR2_ROOTFS_SKELETON_DEBIAN_BULLSEYE
+	bool "Debian 11"
+	help
+	  Debian 11 (bullseye)
+
+endchoice
+
+endif
+
 endchoice
 
 config BR2_PACKAGE_ROOTFS_DESKTOP

@@ -34,10 +34,10 @@ do_distrorfs_second_stage() {
     asl=/etc/apt/sources.list
     rm -f $asl
     cat <<-EOF > $asl
-	deb http://mirrors.tuna.tsinghua.edu.cn/debian/ bullseye main contrib non-free
-	deb http://mirrors.tuna.tsinghua.edu.cn/debian/ bullseye-updates main contrib non-free
-	deb http://mirrors.tuna.tsinghua.edu.cn/debian/ bullseye-backports main contrib non-free
-	deb http://mirrors.tuna.tsinghua.edu.cn/debian-security bullseye-security main contrib non-free
+	deb http://mirrors.tuna.tsinghua.edu.cn/debian/ $2 main contrib non-free
+	deb http://mirrors.tuna.tsinghua.edu.cn/debian/ $2-updates main contrib non-free
+	deb http://mirrors.tuna.tsinghua.edu.cn/debian/ $2-backports main contrib non-free
+	deb http://mirrors.tuna.tsinghua.edu.cn/debian-security $2-security main contrib non-free
 	EOF
     chmod +777 /tmp
     apt update
@@ -61,15 +61,17 @@ do_distrorfs_second_stage() {
 
     echo installed additional packages.
     if [ $6 = desktop ]; then
-	for pkg in task-xfce-desktop ukui-greeter; do
-                DEBIAN_FRONTEND=noninteractive apt -y install $pkg || true
+	for pkg in task-xfce-desktop arctica-greeter; do
+		DEBIAN_FRONTEND=noninteractive apt -y install $pkg || true
+		rm -rf /usr/share/arctica-greeter/backgrounds/arctica-greeter.png || true
+		rm -rf /usr/share/arctica-greeter/logo.png || true
 	done
 	usermod -a -G video,render,audio user
 
 	ln -sf /lib/systemd/system/lightdm.service /etc/systemd/system/display-manager.service
 	sed -i "s/gdm3/lightdm/" /etc/X11/default-display-manager
 	echo '[SeatDefaults]'  >> /etc/lightdm/lightdm.conf
-	echo 'greeter-session=ukui-greeter'  >> /etc/lightdm/lightdm.conf
+	echo 'greeter-session=arctica-greeter'  >> /etc/lightdm/lightdm.conf
 	echo 'user-session=xfce'  >> /etc/lightdm/lightdm.conf
 
     fi
