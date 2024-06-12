@@ -216,7 +216,7 @@ pyjailhouse安装到/usr/local/lib/python3.x/dist-packages；上述的python3.x�
 
 ### 支持X100
 在ubuntu和debian系统中安装了linux-headers和dkms，从而支持使用dkms来构建内核模块。  
-在配置及编译文件系统时，需要合并x100.config，不能同时合并e2000_vpu.config：  
+在配置及编译文件系统时，需要合并x100.config：  
 ```
 $ ./support/kconfig/merge_config.sh configs/phytium_ubuntu_defconfig configs/desktop.config configs/x100.config
 $ make
@@ -423,8 +423,7 @@ buildroot中所有用户态的软件包都在package目录，每个软件包有�
 （5）可能对包有用的其他文件。
 ## 编写buildroot软件包
 首先创建软件包的目录`package/<pkg>`，然后编写该软件包中的文件。  
-buildroot中的软件包基本上由`Config.in`和`<pkg>.mk`两个文件组成。关于如何编写这两个文件，大家可以参考`package/<vpu-lib>`和
-buildroot用户手册，这里简单概括一下。  
+buildroot中的软件包基本上由`Config.in`和`<pkg>.mk`两个文件组成。关于如何编写这两个文件，可以参考buildroot用户手册，这里简单概括一下。  
 （1）`Config.in`文件中必须包含启用或禁用该包的选项，而且必须命名为`BR2_PACKAGE_<PKG>`，其中`<PKG>`是大写的软件包名，这个选项的值是布尔类型。
 也可以定义其他功能选项来进一步配置该软件包。然后还必须在`package/Config.in`文件中包含该文件：  
 `source "package/<pkg>/Config.in"`  
@@ -461,7 +460,7 @@ board/phytium/common/debian-package-installer
 ```
 中的`mirrors.tuna.tsinghua.edu.cn`改为`mirrors.ustc.edu.cn`
 
-2. 关于E2000 vpu的包请咨询飞腾技术支持或FAE。  
+2. E2000需要安装软件包来启用VPU功能，请咨询linan1284@phytium.com.cn获取软件包。  
 
 3. 在ubuntu或debian上安装完cpufreq-utils，CPU调频模式不再是performance。  
 安装了cpufreq-utils以后，会同时安装一个/etc/init.d/cpufrequtils脚本，这个脚本在启动后会将cpufreq的模式设置为ondemand动态调频。
