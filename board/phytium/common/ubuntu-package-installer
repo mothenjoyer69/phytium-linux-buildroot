@@ -75,6 +75,11 @@ do_distrorfs_second_stage() {
 	DEBIAN_FRONTEND=noninteractive apt-get -y -o Dpkg::Options::="--force-confdef" -o Dpkg::Options::="--force-confold" install $pkg || exit 1
     done
 
+    if dpkg -s dhcpcd-base &> /dev/null; then
+        echo "denyinterfaces can0" >> /etc/dhcpcd.conf
+        echo "denyinterfaces can1" >> /etc/dhcpcd.conf
+    fi
+
     dpkg -l | grep linux-headers | cut -d ' ' -f3 | xargs dpkg --purge
 
     test -f /dev/pts/ptmx || mount -t devpts devpts /dev/pts
