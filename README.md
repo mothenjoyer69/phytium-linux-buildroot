@@ -26,7 +26,7 @@ $ sudo apt install -t bookworm-backports debootstrap
 ```
 
 ## 下载phytium-linux-buildroot
-`$ git clone https://gitlab.phytium.com.cn/embedded/linux/phytium-linux-buildroot.git`
+`$ git clone https://gitee.com/phytium_embedded/phytium-linux-buildroot.git`
 
 # 默认配置文件和扩展配置文件
 为飞腾CPU平台构建的文件系统的配置文件位于configs目录。  
