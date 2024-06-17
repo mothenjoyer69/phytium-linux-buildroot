@@ -1,6 +1,7 @@
 # phytium-linux-buildroot
 Buildroot是一种简单、高效且易于使用的工具，可以通过交叉编译生成嵌入式Linux系统。Buildroot的用户手册位于docs/manual/manual.pdf。  
-phytium-linux-buildroot基于Buildroot，适配了飞腾E2000，D2000，FT-2000/4等CPU和X100套片，支持ubuntu文件系统、debian文件系统、initrd文件系统、基于busybox最小文件系统的编译。
+phytium-linux-buildroot基于Buildroot 2022.02，支持飞腾E2000，D2000，FT-2000/4等CPU和X100套片，编译构建飞腾Linux 4.19、5.10内核和设备树，Ubuntu20.04、22.04文件系统，Debian11文件系统，initrd文件系统，基于BusyBox文件系统等，以及整体软件镜像。  
+镜像可烧录到飞腾开发板（UEFI或U-boot固件均可），用于软件开发调试。
 
 # 预备知识
 Buildroot涉及了rootfs、make、Kconfig、Linux command、Shell scripts、U-Boot、Linux kernel、dts等相关知识，了解与熟悉它们有助于Buildroot的使用。  
@@ -8,7 +9,7 @@ Buildroot涉及了rootfs、make、Kconfig、Linux command、Shell scripts、U-Bo
 
 # 开发环境
 ## 系统要求
-Buildroot被设计为在x86 Linux系统上运行，我们只支持在ubuntu20.04、ubuntu22.04、debian11这三种x86主机上运行phytium-linux-buildroot，不支持其他系统。
+Buildroot被设计为在x86 Linux系统上运行，我们只支持在Ubuntu20.04、Ubuntu22.04、Debian11这三种x86主机上运行phytium-linux-buildroot，不支持其他系统。
 Buildroot需要主机系统上安装以下依赖包：
 ```
 $ sudo apt update
@@ -16,7 +17,7 @@ $ sudo apt install debianutils sed make binutils build-essential gcc \
 g++ bash patch gzip bzip2 perl tar cpio unzip rsync file bc wget git \
 debootstrap qemu-user-static binfmt-support debian-archive-keyring
 ```
-对于debian11系统，需要设置PATH环境变量：`PATH=$PATH:/usr/sbin`  
+对于Debian11系统，需要设置PATH环境变量：`PATH=$PATH:/usr/sbin`  
 
 ## 下载phytium-linux-buildroot
 `$ git clone https://gitee.com/phytium_embedded/phytium-linux-buildroot.git`
@@ -116,8 +117,8 @@ configs/linux_5.10_rt.config
 `$ make`  
 （3）镜像的输出位置  
 生成的根文件系统、内核位于output/images 目录。  
-#### ubuntu系统安装桌面
-`./support/kconfig/merge_config.sh configs/phytium_ubuntu_defconfig configs/desktop.config`默认安装了xfce桌面，配置并编译它可以获得带xfce桌面的ubuntu系统。如果需要在开发板上安装其他桌面，重新配置并编译`phytium_ubuntu_defconfig`，然后在开发板启动这个不带桌面的ubuntu系统，登录系统。  
+#### Ubuntu系统安装桌面
+`./support/kconfig/merge_config.sh configs/phytium_ubuntu_defconfig configs/desktop.config`默认安装了xfce桌面，配置并编译它可以获得带xfce桌面的Ubuntu系统。如果需要在开发板上安装其他桌面，重新配置并编译`phytium_ubuntu_defconfig`，然后在开发板启动这个不带桌面的Ubuntu系统，登录系统。  
 ##### 动态获取 IP 地址 
 ```
 $ sudo dhclient
@@ -210,12 +211,12 @@ linux-loader.bin安装到/usr/local/libexec/jailhouse；jailhouse和ivshmem-demo
 python helper脚本安装到/usr/local/libexec/jailhouse；jailhouse-config-collect.tmpl和root-cell-config.c.tmpl
 安装到/usr/local/share/jailhouse；jailhouse-completion.bash安装到/usr/share/bash-completion/completions/并改名为jailhouse；
 另外，还将configs/*/*.cell安装到/etc/jailhouse；inmates/demos/*/*.bin安装到/usr/local/libexec/jailhouse/demos；configs/arm64/dts/*.dtb安装到/usr/local/libexec/jailhouse/dtb；
-pyjailhouse安装到/usr/local/lib/python3.x/dist-packages；上述的python3.x，对于ubuntu\debian\minimal系统分别是python3.8\python3.9\python3.10。
+pyjailhouse安装到/usr/local/lib/python3.x/dist-packages；上述的python3.x，对于Ubuntu\Debian\minimal系统分别是python3.8\python3.9\python3.10。
 ```
 关于jailhouse的使用方法等更多信息，请参考`https://gitee.com/phytium_embedded/phytium-jailhouse/blob/master/Readme.md`  
 
 ### 支持X100
-在ubuntu和debian系统中安装了linux-headers和dkms，从而支持使用dkms来构建内核模块。  
+在Ubuntu和Debian系统中安装了linux-headers和dkms，从而支持使用dkms来构建内核模块。  
 在配置及编译文件系统时，需要合并x100.config：  
 ```
 $ ./support/kconfig/merge_config.sh configs/phytium_ubuntu_defconfig configs/desktop.config configs/x100.config
@@ -224,13 +225,13 @@ $ make
 系统启动后，可以使用dpkg命令安装X100的deb包。
 
 ### 支持无桌面qt5 eglfs
-支持将qt5 eglfs编译安装到无桌面的ubuntu20.04和debian11系统，用来运行在带x100的开发板上。  
+支持将qt5 eglfs编译安装到无桌面的Ubuntu20.04和Debian11系统，用来运行在带x100的开发板上。  
 如果需要编译qt5 eglfs请执行：  
 ```
-ubuntu20.04系统：
+Ubuntu20.04系统：
 $ ./support/kconfig/merge_config.sh configs/phytium_ubuntu_defconfig configs/ubuntu_20.04.config configs/qt5_eglfs.config configs/x100.config
 $ make
-debian11系统：
+Debian11系统：
 $ ./support/kconfig/merge_config.sh configs/phytium_debian_defconfig configs/qt5_eglfs.config configs/x100.config
 $ make
 ```
@@ -361,7 +362,7 @@ $ sudo umount /dev/sdb2
 安装系统后，将存储设备接到开发板，启动开发板电源，串口输出U-Boot命令行，设置U-Boot环境变量来启动系统。  
 SATA盘：  
 ```
-=>setenv bootargs console=ttyAMA1,115200  audit=0 earlycon=pl011,0x2800d000 root=/dev/sda2 rw;
+=>setenv bootargs console=ttyAMA1,115200  audit=0 earlycon=pl011,0x2800d000 root=/dev/sda2 rw cma=256M;
 =>saveenv;
 =>fatload scsi 0:1 0x90100000 Image;
 =>fatload scsi 0:1 0x90000000 e2000q-demo-board.dtb;
@@ -369,7 +370,7 @@ SATA盘：
 ```
 U盘：
 ```
-=>setenv bootargs console=ttyAMA1,115200  audit=0 earlycon=pl011,0x2800d000 root=/dev/sda2 rootdelay=5 rw;
+=>setenv bootargs console=ttyAMA1,115200  audit=0 earlycon=pl011,0x2800d000 root=/dev/sda2 rootdelay=5 rw cma=256M;
 =>saveenv;
 =>usb start
 =>fatload usb 0:1 0x90100000 Image;
@@ -387,10 +388,13 @@ U盘：
 将grub.cfg中root的值设置为"root=PARTUUID=xxx"，xxx为分区UUID的值。  
 （2）通过设备名  
 将grub.cfg中root的值设置为"root=/dev/sda2"。  
-然后将存储设备接到开发板，启动开发板电源，自动启动系统。
+然后将存储设备接到开发板，启动开发板电源，自动启动系统。  
+
+注意：如果使用UEFI中的ACPI表或设备树文件启动有问题，可以使用img 镜像中的设备树，使用方法参考Wiki：
+[UEFI+DTB启动系统](https://gitee.com/phytium_embedded/phytium-linux-buildroot/wikis/UEFI%2BDTB%E5%90%AF%E5%8A%A8%E7%B3%BB%E7%BB%9F)
 
 ## 登录  
-ubuntu和debian系统包含了超级用户root，和一个普通用户user，密码和用户名相同，busybox最小系统只需要输入用户名root。  
+Ubuntu和Debian系统包含了超级用户root，和一个普通用户user，密码和用户名相同，busybox最小系统只需要输入用户名root。  
 
 # 编译内核模块
 关于如何编译内核外部模块，可参考https://www.kernel.org/doc/html/latest/kbuild/modules.html   
@@ -427,9 +431,9 @@ buildroot中的软件包基本上由`Config.in`和`<pkg>.mk`两个文件组成�
 （1）`Config.in`文件中必须包含启用或禁用该包的选项，而且必须命名为`BR2_PACKAGE_<PKG>`，其中`<PKG>`是大写的软件包名，这个选项的值是布尔类型。
 也可以定义其他功能选项来进一步配置该软件包。然后还必须在`package/Config.in`文件中包含该文件：  
 `source "package/<pkg>/Config.in"`  
-（2）`<pkg>.mk`文件看起来不像普通的Makefile文件，而是一连串的变量定义，而且必须以大写的包名作为变量的前缀。最后以调用软件包的基础结构（package
-infrastructure）结束。变量告诉软件包的基础结构要做什么。  
-对于使用手写Makefile来编译的软件源码，在`<pkg>.mk`中调用generic-package基础结构。generic-package基础结构实现了包的下载、提取、打补丁。
+（2）`<pkg>.mk`文件看起来不像普通的Makefile文件，而是一连串的变量定义，而且必须以大写的包名作为变量的前缀。最后以调用软件包的基础设施（package
+infrastructure）结束。变量告诉软件包的基础设施要做什么。  
+对于使用手写Makefile来编译的软件源码，在`<pkg>.mk`中调用generic-package基础设施。generic-package基础设施实现了包的下载、提取、打补丁。
 而配置、编译和安装由`<pkg>.mk`文件描述。`<pkg>.mk`文件中可以设置的变量及其含义，请参考buildroot用户手册。  
 ## 编译软件包 
 （1）单独编译软件包
@@ -447,8 +451,8 @@ $ make
 ```
 
 # FAQ
-1. 下载ubuntu及debian太慢或报错？  
-目前下载ubuntu及debian的源为清华大学镜像，如果遇到下载很慢，或者下载报错：
+1. 下载Ubuntu及Debian太慢或报错？  
+目前下载Ubuntu及Debian的源为清华大学镜像，如果遇到下载很慢，或者下载报错：
 `E: Unable to fetch some archives, maybe run apt-get update or try with --fix-missing?`
 从而导致编译的带Xfce桌面的系统没有桌面等问题，
 请将清华源更换为中科大源，即将以下文件
@@ -462,6 +466,6 @@ board/phytium/common/debian-package-installer
 
 2. E2000需要安装软件包来启用VPU功能，请咨询linan1284@phytium.com.cn获取软件包。  
 
-3. 在ubuntu或debian上安装完cpufreq-utils，CPU调频模式不再是performance。  
+3. 在Ubuntu或Debian上安装完cpufreq-utils，CPU调频模式不再是performance。  
 安装了cpufreq-utils以后，会同时安装一个/etc/init.d/cpufrequtils脚本，这个脚本在启动后会将cpufreq的模式设置为ondemand动态调频。
 可以把这个脚本改一下：将ENABLE改为false，便不会修改cpufreq策略，或者将GOVERNOR=“performance”。  
