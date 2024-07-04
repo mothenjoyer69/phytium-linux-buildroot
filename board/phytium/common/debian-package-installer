@@ -84,6 +84,12 @@ do_distrorfs_second_stage() {
 	echo "MACs hmac-sha2-256,hmac-sha2-512" >> /etc/ssh/sshd_config
     fi
 
+    if [ -f /etc/dropbear-initramfs/authorized_keys -a $2 = bullseye ]; then
+	echo "install dropbear-initramfs"
+	DEBIAN_FRONTEND=noninteractive apt -y install dropbear-initramfs || true
+	sed -i 's/#DROPBEAR_OPTIONS=/DROPBEAR_OPTIONS="-p 2222"/g' /etc/dropbear-initramfs/config
+    fi
+
     # clean cached packages
     apt-get clean
 
