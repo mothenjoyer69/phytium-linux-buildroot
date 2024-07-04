@@ -56,3 +56,6 @@ if [ -e ${BINARIES_DIR}/sdcard.img ]; then
     7zr a ${BINARIES_DIR}/sdcard.img.7z ${BINARIES_DIR}/sdcard.img
 fi
 
+if grep -Eq "^BR2_ROOTFS_INITRAMFS=y$" ${BR2_CONFIG} && grep -Eq "^BR2_ROOTFS_SKELETON_CUSTOM=y$" ${BR2_CONFIG}; then
+    sed -i '/initrd.img/d' ${GENIMAGE_CFG}
+fi

@@ -705,6 +705,26 @@ config BR2_ROOTFS_CHOWN
         bool "Install rootfs-chown service"
         select BR2_PACKAGE_ROOTFS_CHOWN
 
+config BR2_ROOTFS_INITRAMFS
+        bool "Generate initramfs for root filesystem"
+
+if BR2_ROOTFS_INITRAMFS
+
+config BR2_ROOTFS_INITRAMFS_SSH
+        bool "Dropbear SSH server"
+        help
+          Include dropbear ssh server in initramfs.
+
+if BR2_ROOTFS_INITRAMFS_SSH
+
+config BR2_ROOTFS_INITRAMFS_SSH_KEY
+        string "SSH client public key path"
+        help
+          The ssh client public key that needs to be included in initramfs.
+endif
+
+endif
+
 config BR2_ROOTFS_OVERLAY
 	string "Root filesystem overlay directories"
 	default ""

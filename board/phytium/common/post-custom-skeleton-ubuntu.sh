@@ -30,6 +30,7 @@ do_distrorfs_first_stage() {
 # $5: ubuntu
 # $6: plat name
 # $7: desktop or base
+# $8: ssh public key
 
     DISTROTYPE=$5
     [ -z "$RFSDIR" ] && RFSDIR=$2
@@ -69,6 +70,11 @@ do_distrorfs_first_stage() {
 
     sudo mkdir -p $RFSDIR/etc
     sudo cp -f /etc/resolv.conf $RFSDIR/etc/resolv.conf
+
+    if [ -f "$8" ]; then
+	sudo mkdir -p $RFSDIR/etc/dropbear/initramfs
+	sudo cp -f $8 $RFSDIR/etc/dropbear/initramfs/authorized_keys
+    fi
 
     if [ ! -d $RFSDIR/debootstrap ]; then
         echo "testdeboot"
@@ -200,13 +206,23 @@ ubuntu_distro()
 	fi
 }
 
+initramfs_ssh_key()
+{
+	if grep -Eq "^BR2_ROOTFS_INITRAMFS_SSH=y$" ${BR2_CONFIG}; then
+		ssh_key_path=$(grep "^BR2_ROOTFS_INITRAMFS_SSH_KEY" ${BR2_CONFIG} | cut -d'=' -f2 | tr -d '"')
+		echo "${ssh_key_path}"
+	else
+		echo "no_ssh_key"
+	fi
+}
+
 main()
 {
 	# $1 - the current rootfs directory, skeleton-custom or target
 	rm -rf $1/*
 
 	# run first stage do_distrorfs_first_stage arm64 ${1} ubuntu-additional_packages_list focal ubuntu
-	do_distrorfs_first_stage $(arch_type) ${1} ubuntu-additional_packages_list $(ubuntu_distro) ubuntu $(plat_name) $(full_rtf)
+	do_distrorfs_first_stage $(arch_type) ${1} ubuntu-additional_packages_list $(ubuntu_distro) ubuntu $(plat_name) $(full_rtf) $(initramfs_ssh_key)
 
 	# change the hostname to "platforms-Ubuntu"
 	echo $(plat_name)-Ubuntu > ${1}/etc/hostname
