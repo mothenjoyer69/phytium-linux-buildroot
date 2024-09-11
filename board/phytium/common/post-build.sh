@@ -114,6 +114,11 @@ main()
 		ln -sf /lib/systemd/system/phytium-tee-supplicant.service $1/etc/systemd/system/sysinit.target.wants/phytium-tee-supplicant.service
 	fi
 
+	# swap
+        if grep -Eq "^BR2_PACKAGE_PHYTIUM_SWAP=y$" ${BR2_CONFIG}; then
+        	sudo chroot ${1} systemctl enable phytium-swap-config.service
+	fi
+
 	exit $?
 }
 

@@ -240,6 +240,7 @@ menu "Filesystem and flash utilities"
 	source "package/xfsprogs/Config.in"
 	source "package/zfs/Config.in"
         source "package/rootfs-chown/Config.in"
+	source "package/phytium-swap/Config.in"
 endmenu
 
 menu "Fonts, cursors, icons, sounds and themes"
