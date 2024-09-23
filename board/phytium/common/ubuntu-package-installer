@@ -18,8 +18,8 @@ do_distrorfs_second_stage() {
     if [ ! -d /home/user ]; then
     	useradd -m -d /home/user -s /bin/bash user
     	gpasswd -a user sudo
-    	echo -e 'root\nroot\n' | passwd root
-    	echo -e 'user\nuser\n' | passwd user
+    	echo -e 'Phytium@123\nPhytium@123\n' | passwd root
+    	echo -e 'Phytium@123\nPhytium@123\n' | passwd user
     	usermod -aG sudo user
 	chown -R user:user /home/user
     fi
@@ -88,12 +88,24 @@ do_distrorfs_second_stage() {
 	echo 'greeter-session=ukui-greeter'  >> /etc/lightdm/lightdm.conf
 	echo 'user-session=xfce'  >> /etc/lightdm/lightdm.conf
 
+	#cups disable TLSv1.0 and TLSv1.1
+        if [ -f /etc/cups/cupsd.conf ]; then
+                echo "SSLOptions MinTLS1.2" >> /etc/cups/cupsd.conf
+        fi
+
 	echo installing desktop packages: $pkglist
 	for pkg in $additional_desktop_packages_list; do
 		echo Installing $pkg ...
 		DEBIAN_FRONTEND=noninteractive apt-get -y -o Dpkg::Options::="--force-confdef" -o Dpkg::Options::="--force-confold" install $pkg || exit 1
 	done
     fi
+
+    if dpkg -s openssh-server &> /dev/null; then
+        sed -i 's/#PermitRootLogin prohibit-password/PermitRootLogin yes/g' /etc/ssh/sshd_config
+        #ssh: disable weak MAC algorithm
+        echo "MACs hmac-sha2-256,hmac-sha2-512" >> /etc/ssh/sshd_config
+    fi
+
     # clean cached packages
     apt-get clean
 

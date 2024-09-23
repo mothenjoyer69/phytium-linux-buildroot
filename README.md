@@ -394,7 +394,7 @@ U盘：
 [UEFI+DTB启动系统](https://gitee.com/phytium_embedded/phytium-linux-buildroot/wikis/UEFI%2BDTB%E5%90%AF%E5%8A%A8%E7%B3%BB%E7%BB%9F)
 
 ## 登录  
-Ubuntu和Debian系统包含了超级用户root，和一个普通用户user，密码和用户名相同，busybox最小系统只需要输入用户名root。  
+Ubuntu和Debian系统包含了超级用户root，和一个普通用户user，超级用户和普通用户的密码都是Phytium@123，busybox最小系统只需要输入用户名root。  
 
 # 编译内核模块
 关于如何编译内核外部模块，可参考https://www.kernel.org/doc/html/latest/kbuild/modules.html   
