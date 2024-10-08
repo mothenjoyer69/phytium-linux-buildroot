@@ -67,6 +67,7 @@ HOST_GCC_COMMON_DEPENDENCIES = \
 	host-gmp \
 	host-mpc \
 	host-mpfr \
+	$(if $(BR2_HOST_ARCH_IS_aarch64),skeleton-custom) \
 	$(if $(BR2_BINFMT_FLAT),host-elf2flt)
 
 HOST_GCC_COMMON_CONF_OPTS = \
@@ -75,7 +76,6 @@ HOST_GCC_COMMON_CONF_OPTS = \
 	--enable-__cxa_atexit \
 	--with-gnu-ld \
 	--disable-libssp \
-	--disable-multilib \
 	--disable-decimal-float \
 	--enable-plugins \
 	--enable-lto \
@@ -89,7 +89,11 @@ HOST_GCC_COMMON_CONF_OPTS = \
 ifeq ($(BR2_REPRODUCIBLE),y)
 HOST_GCC_COMMON_CONF_OPTS += --with-debug-prefix-map=$(BASE_DIR)=buildroot
 endif
-
+ifeq ($(BR2_HOST_ARCH_IS_aarch64),y)
+HOST_GCC_COMMON_CONF_OPTS += --enable-multilib
+else
+HOST_GCC_COMMON_CONF_OPTS += --disable-multilib
+endif
 # Don't build documentation. It takes up extra space / build time,
 # and sometimes needs specific makeinfo versions to work. Override the check
 # for a modern makeinfo otherwise the configure scripts will still enable it.

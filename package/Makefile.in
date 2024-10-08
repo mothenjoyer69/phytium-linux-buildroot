@@ -49,6 +49,9 @@ else
 TARGET_OS = linux
 endif
 
+ifeq ($(BR2_HOST_ARCH_IS_aarch64),y)
+LIBC = gnu
+else
 ifeq ($(BR2_TOOLCHAIN_USES_UCLIBC),y)
 LIBC = uclibc
 else ifeq ($(BR2_TOOLCHAIN_USES_MUSL),y)
@@ -59,6 +62,7 @@ else ifeq ($(BR_BUILDING),y)
 # This happens if there is a bug in Buildroot that allows an
 # architecture configuration that isn't supported by any library.
 $(error No C library enabled, this is not possible.)
+endif
 endif
 
 # The ABI suffix is a bit special on ARM, as it needs to be

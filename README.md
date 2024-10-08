@@ -9,7 +9,7 @@ Buildroot涉及了rootfs、make、Kconfig、Linux command、Shell scripts、U-Bo
 
 # 开发环境
 ## 系统要求
-我们只支持在Ubuntu24.04、Debian12这两种x86主机上运行phytium-linux-buildroot 2024.02分支，不支持其他系统。  
+我们只支持在Ubuntu24.04、Debian12这两种主机上运行phytium-linux-buildroot 2024.02分支，不支持其他系统。  
 首先需要主机系统上安装以下依赖包：
 ```
 $ sudo apt update
@@ -54,12 +54,13 @@ config文件是功能扩展配置文件，具体的文件及功能如下：
 | linux_xxx.config | 内核配置文件，含有linux 6.6 rt内核版本 |
 | desktop.config | XFCE桌面 |
 | e2000_optee.config | Phytium-optee |
+| host_arm64.config | 支持编译主机为arm64主机 |
 ## 配置文件的组合
 defconfig可以和config文件进行组合，用以扩展特定的功能，defconfig与config的组合关系如下：
 | deconfig | config |
 |------------------------|--------|
-| phytium_ubuntu_defconfig | linux_xxx.config、desktop.config、e2000_optee.config |
-| phytium_debian_defconfig | linux_xxx.config、desktop.config、e2000_optee.config |
+| phytium_ubuntu_defconfig | linux_xxx.config、desktop.config、e2000_optee.config、host_arm64.config |
+| phytium_debian_defconfig | linux_xxx.config、desktop.config、e2000_optee.config、host_arm64.config |
 | phytium_defconfig | linux_xxx.config、e2000_optee.config |
 | phytium_initrd_defconfig |  |
 
@@ -123,6 +124,13 @@ $ make
 ```
 （2）将编译好的initrd备份保存  
 `$ cp ./output/images/rootfs.cpio.gz ~/initrd`  
+
+### 支持host_arm64
+buildroot默认采用x86机器作为编译主机，如果需要支持arm64机器作为编译主机。请执行：  
+（1）使用phytium_debian_defconfig或phytium_ubuntu_defconfig作为基础配置项，合并支持host_arm64的配置：  
+`$ ./support/kconfig/merge_config.sh configs/phytium_xxx_defconfig configs/host_arm64.config`  
+（2）编译  
+`$ make`  
 
 ## 清理编译结果
 （1）`$ make clean`  

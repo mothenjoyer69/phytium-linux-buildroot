@@ -478,3 +478,17 @@ config BR2_BINFMT_FLAT_SHARED
 endchoice
 
 endmenu # Target options
+
+choice
+        prompt "Host_arch options"
+        default BR2_HOST_ARCH_IS_x86_64
+        help
+          Select the host architecture.
+
+config BR2_HOST_ARCH_IS_aarch64
+        bool "aarch64"
+
+config BR2_HOST_ARCH_IS_x86_64
+        bool "x86_64"
+
+endchoice
