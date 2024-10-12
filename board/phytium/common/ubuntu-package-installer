@@ -18,7 +18,7 @@ do_distrorfs_second_stage() {
     if [ ! -d /home/user ]; then
     	useradd -m -d /home/user -s /bin/bash user
     	gpasswd -a user sudo
-    	echo -e 'Phytium@123\nPhytoum@123\n' | passwd root
+    	echo -e 'Phytium@123\nPhytium@123\n' | passwd root
     	echo -e 'Phytium@123\nPhytium@123\n' | passwd user
     	usermod -aG sudo user
 	chown -R user:user /home/user
