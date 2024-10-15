@@ -65,6 +65,7 @@ HOST_GCC_COMMON_DEPENDENCIES = \
 	host-gmp \
 	host-mpc \
 	host-mpfr \
+	$(if $(BR2_HOST_ARCH_IS_aarch64),skeleton-custom) \
 	$(if $(BR2_BINFMT_FLAT),host-elf2flt)
 
 HOST_GCC_COMMON_CONF_OPTS = \
@@ -73,7 +74,6 @@ HOST_GCC_COMMON_CONF_OPTS = \
 	--enable-__cxa_atexit \
 	--with-gnu-ld \
 	--disable-libssp \
-	--disable-multilib \
 	--disable-decimal-float \
 	--with-gmp=$(HOST_DIR) \
 	--with-mpc=$(HOST_DIR) \
@@ -81,6 +81,13 @@ HOST_GCC_COMMON_CONF_OPTS = \
 	--with-pkgversion="Buildroot $(BR2_VERSION_FULL)" \
 	--with-bugurl="http://bugs.buildroot.net/" \
 	--without-zstd
+
+#if Host is arm64, enable multilib
+ifeq ($(BR2_HOST_ARCH_IS_aarch64),y)
+HOST_GCC_COMMON_CONF_OPTS += --enable-multilib
+else
+HOST_GCC_COMMON_CONF_OPTS += --disable-multilib
+endif
 
 # Don't build documentation. It takes up extra space / build time,
 # and sometimes needs specific makeinfo versions to work
