@@ -135,7 +135,7 @@ comment "Options for the EFI BIOS or ARM EFI support"
 config BR2_TARGET_GRUB2_BUILTIN_MODULES_EFI
 	string "builtin modules"
 	default BR2_TARGET_GRUB2_BUILTIN_MODULES if BR2_TARGET_GRUB2_BUILTIN_MODULES != "" # legacy
-	default "boot linux ext2 fat squash4 part_msdos part_gpt normal efi_gop"
+	default "boot linux ext2 fat squash4 part_msdos part_gpt normal efi_gop tftp efinet"
 
 config BR2_TARGET_GRUB2_BUILTIN_CONFIG_EFI
 	string "builtin config"
