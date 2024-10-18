@@ -54,14 +54,15 @@ config文件是功能扩展配置文件，具体的文件及功能如下：
 | linux_xxx.config | 内核配置文件，含有linux 6.6 rt内核版本 |
 | desktop.config | XFCE桌面 |
 | e2000_optee.config | Phytium-optee |
+| initramfs.config | initramfs |
 | host_arm64.config | 支持编译主机为arm64主机 |
 | toolchain_buildroot.config | 支持buildroot使用内部工具链 |
 ## 配置文件的组合
 defconfig可以和config文件进行组合，用以扩展特定的功能，defconfig与config的组合关系如下：
 | deconfig | config |
 |------------------------|--------|
-| phytium_ubuntu_defconfig | linux_xxx.config、desktop.config、e2000_optee.config、host_arm64.config、toolchain_buildroot.config |
-| phytium_debian_defconfig | linux_xxx.config、desktop.config、e2000_optee.config、host_arm64.config、toolchain_buildroot.config |
+| phytium_ubuntu_defconfig | linux_xxx.config、desktop.config、e2000_optee.config、initramfs.config、host_arm64.config、toolchain_buildroot.config |
+| phytium_debian_defconfig | linux_xxx.config、desktop.config、e2000_optee.config、initramfs.config、host_arm64.config、toolchain_buildroot.config |
 | phytium_defconfig | linux_xxx.config、e2000_optee.config、host_arm64.config、toolchain_buildroot.config |
 | phytium_initrd_defconfig |  |
 
@@ -125,6 +126,25 @@ $ make
 ```
 （2）将编译好的initrd备份保存  
 `$ cp ./output/images/rootfs.cpio.gz ~/initrd`  
+
+### initramfs
+支持为Ubuntu和Debian系统生成initramfs，如果需要使用initramfs，请按照以下步骤编译：  
+（1）使用默认的configs/initramfs.config进行配置，生成的initramfs是不支持dropbear ssh服务的，因为这会在启动initramfs的过程中执行dropbear
+以及配置网络，增加了启动时间。  
+如果确实需要通过ssh登录initramfs，需要修改configs/initramfs.config，增加：
+```
+BR2_ROOTFS_INITRAMFS_SSH=y
+BR2_ROOTFS_INITRAMFS_SSH_KEY="/home/xxx/id_rsa.pub"
+其中，BR2_ROOTFS_INITRAMFS_SSH_KEY的值是ssh客户端公钥的路径。
+```
+（2）使用phytium_ubuntu_defconfig或phytium_debian_defconfig作为基础配置项，合并支持initramfs的配置：   
+`$ ./support/kconfig/merge_config.sh configs/phytium_xxx_defconfig configs/desktop.config configs/initramfs.config`  
+（3）编译  
+`$ make`  
+（4）镜像的输出位置  
+生成的initramfs（initrd.img）、根文件系统、内核、img 镜像位于output/images目录。 
+此时将initrd.img包含在disk.img镜像的第一个分区，且在/EFI/BOOT/grub.cfg中添加了`initrd /initrd.img`命令。  
+关于initramfs的使用，参考本仓库的Wiki。
 
 ### 支持host_arm64
 buildroot默认采用x86机器作为编译主机，如果需要支持arm64机器作为编译主机。请执行：  
