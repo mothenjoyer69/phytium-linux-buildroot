@@ -79,6 +79,9 @@ do_distrorfs_first_stage() {
 	sudo cp -f $8 $RFSDIR/etc/dropbear-initramfs/authorized_keys
     fi
 
+    sudo mkdir -p $RFSDIR/etc/netplan
+    sudo cp -f board/phytium/common/01-network-manager-all.yaml $RFSDIR/etc/netplan/
+
     if [ ! -d $RFSDIR/debootstrap ]; then
         echo "testdeboot"
 	export LANG=en_US.UTF-8
