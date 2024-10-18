@@ -53,13 +53,14 @@ config文件是功能扩展配置文件，具体的文件及功能如下：
 | x100.config | X100 |
 | qt5_eglfs.config | 无桌面qt5 eglfs，需要x100.config的支持 |
 | openamp_xxx.config | OpenAMP |
+| initramfs.config | initramfs |
 | phytiumpi_sdcard.config | 飞腾派配置文件 |
 ## 配置文件的组合
 defconfig可以和config文件进行组合，用以扩展特定的功能，defconfig与config的组合关系如下：
 | deconfig | config |
 |------------------------|--------|
-| phytium_ubuntu_defconfig | linux_xxx.config、ubuntu_20.04.config、desktop.config、e2000_optee.config、xenomai_xxx.config、ethercat.config、jailhouse.config、x100.config、qt5_eglfs.config、openamp_xxx.config、phytiumpi_sdcard.config |
-| phytium_debian_defconfig | linux_xxx.config、desktop.config、e2000_optee.config、xenomai_xxx.config、ethercat.config、jailhouse.config、x100.config、qt5_eglfs.config、openamp_xxx.config、phytiumpi_sdcard.config |
+| phytium_ubuntu_defconfig | linux_xxx.config、ubuntu_20.04.config、desktop.config、e2000_optee.config、xenomai_xxx.config、ethercat.config、jailhouse.config、x100.config、qt5_eglfs.config、openamp_xxx.config、initramfs.config、phytiumpi_sdcard.config |
+| phytium_debian_defconfig | linux_xxx.config、desktop.config、e2000_optee.config、xenomai_xxx.config、ethercat.config、jailhouse.config、x100.config、qt5_eglfs.config、openamp_xxx.config、initramfs.config、phytiumpi_sdcard.config |
 | phytium_defconfig | linux_xxx.config、e2000_optee.config、phytiumpi_sdcard.config、xenomai_xxx.config、ethercat.config、jailhouse.config、openamp_xxx.config |
 | phytium_initrd_defconfig |  |
 
@@ -264,6 +265,25 @@ $ make
 ```
 （2）将编译好的initrd备份保存  
 `$ cp ./output/images/rootfs.cpio.gz ~/initrd`  
+
+### initramfs
+支持为Ubuntu和Debian系统生成initramfs，如果需要使用initramfs，请按照以下步骤编译：  
+（1）使用默认的configs/initramfs.config进行配置，生成的initramfs是不支持dropbear ssh服务的，因为这会在启动initramfs的过程中执行dropbear
+以及配置网络，增加了启动时间。  
+如果确实需要通过ssh登录initramfs，需要修改configs/initramfs.config，增加：
+```
+BR2_ROOTFS_INITRAMFS_SSH=y
+BR2_ROOTFS_INITRAMFS_SSH_KEY="/home/xxx/id_rsa.pub"
+其中，BR2_ROOTFS_INITRAMFS_SSH_KEY的值是ssh客户端公钥的路径。
+```
+（2）使用phytium_ubuntu_defconfig或phytium_debian_defconfig作为基础配置项，合并支持initramfs的配置：   
+`$ ./support/kconfig/merge_config.sh configs/phytium_xxx_defconfig configs/desktop.config configs/initramfs.config`  
+（3）编译  
+`$ make`  
+（4）镜像的输出位置  
+生成的initramfs（initrd.img）、根文件系统、内核、img 镜像位于output/images目录。 
+此时将initrd.img包含在disk.img镜像的第一个分区，且在/EFI/BOOT/grub.cfg中添加了`initrd /initrd.img`命令。  
+关于initramfs的使用，参考本仓库的Wiki。
 
 ### 支持为phytiumpi编译SD卡镜像
 飞腾派开发板默认只能通过SD卡启动，如果需要编译飞腾派SD卡镜像，请按照以下步骤编译：  
