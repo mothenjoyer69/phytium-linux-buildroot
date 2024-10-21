@@ -1,6 +1,6 @@
 # phytium-linux-buildroot
 Buildroot是一种简单、高效且易于使用的工具，可以通过交叉编译生成嵌入式Linux系统。Buildroot的用户手册位于docs/manual/manual.pdf。  
-phytium-linux-buildroot 2024.02分支基于Buildroot 2024.02，支持飞腾E2000，D2000，FT-2000/4等CPU和X100套片，编译构建飞腾Linux 6.6内核和设备树，Ubuntu24.04文件系统，Debian12文件系统，initrd文件系统，基于BusyBox文件系统等，以及整体软件镜像。  
+phytium-linux-buildroot 2024.02分支基于Buildroot 2024.02，支持飞腾E2000，D2000，FT-2000/4等CPU和X100套片，编译构建飞腾Linux 6.6内核和设备树，Ubuntu24.04文件系统，Debian12文件系统，基于BusyBox文件系统等，以及整体软件镜像。  
 镜像可烧录到飞腾开发板（UEFI或U-boot固件均可），用于软件开发调试。
 
 # 预备知识
@@ -44,7 +44,6 @@ $ make list-defconfigs
 ```
 phytium_debian_defconfig      - Build for debian system
 phytium_defconfig             - Build for busybox minimal system
-phytium_initrd_defconfig      - Build for initrd
 phytium_ubuntu_defconfig      - Build for ubuntu system
 ```
 ## config
@@ -64,7 +63,6 @@ defconfig可以和config文件进行组合，用以扩展特定的功能，defco
 | phytium_ubuntu_defconfig | linux_xxx.config、desktop.config、e2000_optee.config、initramfs.config、host_arm64.config、toolchain_buildroot.config |
 | phytium_debian_defconfig | linux_xxx.config、desktop.config、e2000_optee.config、initramfs.config、host_arm64.config、toolchain_buildroot.config |
 | phytium_defconfig | linux_xxx.config、e2000_optee.config、host_arm64.config、toolchain_buildroot.config |
-| phytium_initrd_defconfig |  |
 
 # 编译文件系统
 ## 编译默认配置的文件系统
@@ -80,6 +78,9 @@ phytium_defconfig
 `$ make`  
 （3）镜像的输出位置  
 生成的根文件系统、内核、img 镜像位于output/images目录。 
+
+### cpio文件
+将基于busybox的系统，进行cpio打包和压缩生成了rootfs.cpio.gz，使用bootloader可以把它加载到内存中，从内存启动这个根文件系统。  
 
 ### img 镜像
 目前buildroot支持编译img 镜像（disk.img），生成的img 镜像位于output/images目录。img 镜像包含了根文件系统、内核、设备树和GRUB。
@@ -116,16 +117,6 @@ defconfig默认不编译Phytium-optee，如果需要编译Phytium-optee请执行
 （3）镜像的输出位置  
 生成的根文件系统、内核、TEE OS位于output/images目录。  
 后续部署及使用方法，请参考`https://gitee.com/phytium_embedded/phytium-embedded-docs/tree/master/optee`
-
-### initrd
-initrd支持E2000和D2000开发板，如果需要使用initrd，请按照以下步骤编译：  
-（1）配置及编译initrd  
-```
-$ make phytium_initrd_defconfig 
-$ make 
-```
-（2）将编译好的initrd备份保存  
-`$ cp ./output/images/rootfs.cpio.gz ~/initrd`  
 
 ### initramfs
 支持为Ubuntu和Debian系统生成initramfs，如果需要使用initramfs，请按照以下步骤编译：  
