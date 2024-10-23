@@ -53,12 +53,13 @@ config文件是功能扩展配置文件，具体的文件及功能如下：
 | qt5_eglfs.config | 无桌面qt5 eglfs，需要x100.config的支持 |
 | openamp_xxx.config | OpenAMP |
 | initramfs.config | initramfs |
+| ros2.config | ros2 |
 | phytiumpi_sdcard.config | 飞腾派配置文件 |
 ## 配置文件的组合
 defconfig可以和config文件进行组合，用以扩展特定的功能，defconfig与config的组合关系如下：
 | deconfig | config |
 |------------------------|--------|
-| phytium_ubuntu_defconfig | linux_xxx.config、ubuntu_20.04.config、desktop.config、e2000_optee.config、xenomai_xxx.config、ethercat.config、jailhouse.config、x100.config、qt5_eglfs.config、openamp_xxx.config、initramfs.config、phytiumpi_sdcard.config |
+| phytium_ubuntu_defconfig | linux_xxx.config、ubuntu_20.04.config、desktop.config、e2000_optee.config、xenomai_xxx.config、ethercat.config、jailhouse.config、x100.config、qt5_eglfs.config、openamp_xxx.config、initramfs.config、ros2.config、phytiumpi_sdcard.config |
 | phytium_debian_defconfig | linux_xxx.config、desktop.config、e2000_optee.config、xenomai_xxx.config、ethercat.config、jailhouse.config、x100.config、qt5_eglfs.config、openamp_xxx.config、initramfs.config、phytiumpi_sdcard.config |
 | phytium_defconfig | linux_xxx.config、e2000_optee.config、phytiumpi_sdcard.config、xenomai_xxx.config、ethercat.config、jailhouse.config、openamp_xxx.config |
 
@@ -164,9 +165,9 @@ xenomai支持E2000和D2000开发板，关于xenomai的信息请参考：`https:/
 其中，`xenomai_xxx.config`为以下配置片段文件之一：
 ```
 xenomai_cobalt_4.19.config  （xenomai cobalt 4.19内核+xenomai-v3.1.3.tar.gz）
-xenomai_cobalt_5.10.config  （xenomai cobalt 5.10内核+xenomai-v3.2.2.tar.gz）
+xenomai_cobalt_5.10.config  （xenomai cobalt 5.10内核+xenomai-v3.2.4.tar.gz）
 xenomai_mercury_4.19.config （linux 4.19 rt内核+xenomai-v3.1.3.tar.gz）
-xenomai_mercury_5.10.config （linux 5.10 rt内核+xenomai-v3.2.2.tar.gz）
+xenomai_mercury_5.10.config （linux 5.10 rt内核+xenomai-v3.2.4.tar.gz）
 ```
 （2）编译  
 `$ make`  
@@ -275,6 +276,16 @@ BR2_ROOTFS_INITRAMFS_SSH_KEY="/home/xxx/id_rsa.pub"
 生成的initramfs（initrd.img）、根文件系统、内核、img 镜像位于output/images目录。 
 此时将initrd.img包含在disk.img镜像的第一个分区，且在/EFI/BOOT/grub.cfg中添加了`initrd /initrd.img`命令。  
 关于initramfs的使用，参考本仓库的Wiki。
+
+### ROS2
+支持在Ubuntu22桌面系统上安装ROS2，不支持Ubuntu20和Debian11系统，如果需要安装ROS2，请按照以下步骤编译：  
+（1）使用phytium_ubuntu_defconfig作为基础配置项，合并支持desktop和ROS2的配置：   
+`$ ./support/kconfig/merge_config.sh configs/phytium_ubuntu_defconfig configs/desktop.config configs/ros2.config`  
+（2）编译  
+`$ make`  
+（3）镜像的输出位置  
+生成的根文件系统、内核、img 镜像位于output/images目录。  
+后续使用方法请参考《飞腾嵌入式Ubuntu系统ROS2软件使用手册》，位于`https://gitee.com/phytium_embedded/phytium-embedded-docs/tree/master/linux` 目录。
 
 ### 支持为phytiumpi编译SD卡镜像
 飞腾派开发板默认只能通过SD卡启动，如果需要编译飞腾派SD卡镜像，请按照以下步骤编译：  
