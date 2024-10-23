@@ -67,6 +67,11 @@ config BR2_PACKAGE_ROOTFS_DESKTOP
 	help
           Ubuntu desktop.
 
+config BR2_PACKAGE_ROS2
+	bool "ros2"
+	help
+          Install ROS 2 Humble Hawksbill.
+
 config BR2_TARGET_GENERIC_HOSTNAME
         string "System hostname"
         default "buildroot"

@@ -31,6 +31,7 @@ do_distrorfs_first_stage() {
 # $6: plat name
 # $7: desktop or base
 # $8: ssh public key
+# $9: ros2
 
     DISTROTYPE=$5
     [ -z "$RFSDIR" ] && RFSDIR=$2
@@ -101,7 +102,7 @@ do_distrorfs_first_stage() {
 	sudo chroot $RFSDIR dpkg --configure -a
     fi
 
-    sudo chroot $RFSDIR ubuntu-package-installer $1 $4 $5 $3 $6 $7
+    sudo chroot $RFSDIR ubuntu-package-installer $1 $4 $5 $3 $6 $7 $9
 	if [ "x$?" != "x0" ]; then
 		 do_recover_from_error "ubuntu-package-installer failed"
 		exit 1
@@ -221,13 +222,22 @@ initramfs_ssh_key()
 	fi
 }
 
+ros2()
+{
+	if grep -Eq "^BR2_PACKAGE_ROS2=y$" ${BR2_CONFIG}; then
+		echo "ros2"
+	else
+		echo "no_ros2"
+	fi
+}
+
 main()
 {
 	# $1 - the current rootfs directory, skeleton-custom or target
 	rm -rf $1/*
 
 	# run first stage do_distrorfs_first_stage arm64 ${1} ubuntu-additional_packages_list focal ubuntu
-	do_distrorfs_first_stage $(arch_type) ${1} ubuntu-additional_packages_list $(ubuntu_distro) ubuntu $(plat_name) $(full_rtf) $(initramfs_ssh_key)
+	do_distrorfs_first_stage $(arch_type) ${1} ubuntu-additional_packages_list $(ubuntu_distro) ubuntu $(plat_name) $(full_rtf) $(initramfs_ssh_key) $(ros2)
 
 	# change the hostname to "platforms-Ubuntu"
 	echo $(plat_name)-Ubuntu > ${1}/etc/hostname
