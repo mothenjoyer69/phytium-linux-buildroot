@@ -468,7 +468,7 @@ ifeq ($(BR2_LINUX_KERNEL_DEBUG_TOOLS_INSTALL_TARGET),y)
 define LINUX_INSTALL_DEBUG_TOOLS
 	$(LINUX_MAKE_ENV) $(BR2_MAKE) $(LINUX_MAKE_FLAGS) -C $(@D)/tools/perf NO_JEVENTS=1 NO_LIBTRACEEVENT=1
 	cp $(@D)/tools/perf/perf $(TARGET_DIR)/usr/bin/
-	$(LINUX_MAKE_ENV) $(BR2_MAKE) $(LINUX_MAKE_FLAGS) -C $(@D)/tools/bpf/bpftool
+	$(LINUX_MAKE_ENV) $(BR2_MAKE) $(LINUX_MAKE_FLAGS) VMLINUX_BTF="" -C $(@D)/tools/bpf/bpftool
 	cp $(@D)/tools/bpf/bpftool/bpftool $(TARGET_DIR)/usr/bin/
 endef
 endif
