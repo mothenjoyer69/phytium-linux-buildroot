@@ -55,11 +55,12 @@ config文件是功能扩展配置文件，具体的文件及功能如下：
 | initramfs.config | initramfs |
 | ros2.config | ros2 |
 | phytiumpi_sdcard.config | 飞腾派配置文件 |
+| kernel_debug.config | 内核debug配置文件 |
 ## 配置文件的组合
 defconfig可以和config文件进行组合，用以扩展特定的功能，defconfig与config的组合关系如下：
 | deconfig | config |
 |------------------------|--------|
-| phytium_ubuntu_defconfig | linux_xxx.config、ubuntu_20.04.config、desktop.config、e2000_optee.config、xenomai_xxx.config、ethercat.config、jailhouse.config、x100.config、qt5_eglfs.config、openamp_xxx.config、initramfs.config、ros2.config、phytiumpi_sdcard.config |
+| phytium_ubuntu_defconfig | linux_xxx.config、ubuntu_20.04.config、desktop.config、e2000_optee.config、xenomai_xxx.config、ethercat.config、jailhouse.config、x100.config、qt5_eglfs.config、openamp_xxx.config、initramfs.config、ros2.config、phytiumpi_sdcard.config、kernel_debug.config |
 | phytium_debian_defconfig | linux_xxx.config、desktop.config、e2000_optee.config、xenomai_xxx.config、ethercat.config、jailhouse.config、x100.config、qt5_eglfs.config、openamp_xxx.config、initramfs.config、phytiumpi_sdcard.config |
 | phytium_defconfig | linux_xxx.config、e2000_optee.config、phytiumpi_sdcard.config、xenomai_xxx.config、ethercat.config、jailhouse.config、openamp_xxx.config |
 
@@ -257,6 +258,14 @@ Buildroot中集成了OpenAMP裸跑二进制镜像和OpenAMP FreeRTOS二进制镜
 （5）文件的安装路径  
 将OpenAMP二进制镜像openamp_core0.elf安装到/lib/firmware；用户空间测试程序安装到/usr/bin。  
 关于OpenAMP的使用方法等更多信息，请参考`https://gitee.com/phytium_embedded/phytium-embedded-docs/tree/master/open-amp`  
+
+### 支持kernel_debug
+支持将kernel_debug的一些工具编译安装到Ubuntu22系统。kernel_debug工具包含Dynamic debug、FTRACE、KPROBE和BTF等，该kernel_debug当前只支持5.10内核，具体信息请参考：[一些kernel debug config和相关用法](https://gitee.com/phytium_embedded/phytium-linux-kernel/wikis/%E8%B0%83%E8%AF%95%E4%B8%8E%E8%B0%83%E4%BC%98/%E4%B8%80%E4%BA%9Bkernel%20debug%20config%E5%92%8C%E7%9B%B8%E5%85%B3%E7%94%A8%E6%B3%95)   
+如果需要编译kernel_debug请执行：  
+```
+$ ./support/kconfig/merge_config.sh configs/phytium_ubuntu_defconfig configs/kernel_debug.config
+$ make
+```
 
 ### initramfs
 支持为Ubuntu和Debian系统生成initramfs，如果需要使用initramfs，请按照以下步骤编译：  
