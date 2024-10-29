@@ -54,13 +54,14 @@ config文件是功能扩展配置文件，具体的文件及功能如下：
 | desktop.config | XFCE桌面 |
 | e2000_optee.config | Phytium-optee |
 | initramfs.config | initramfs |
+| kernel_debug.config | 内核debug配置文件 |
 | host_arm64.config | 支持编译主机为arm64主机 |
 | toolchain_buildroot.config | 支持buildroot使用内部工具链 |
 ## 配置文件的组合
 defconfig可以和config文件进行组合，用以扩展特定的功能，defconfig与config的组合关系如下：
 | deconfig | config |
 |------------------------|--------|
-| phytium_ubuntu_defconfig | linux_xxx.config、desktop.config、e2000_optee.config、initramfs.config、host_arm64.config、toolchain_buildroot.config |
+| phytium_ubuntu_defconfig | linux_xxx.config、desktop.config、e2000_optee.config、initramfs.config、kernel_debug.config、host_arm64.config、toolchain_buildroot.config |
 | phytium_debian_defconfig | linux_xxx.config、desktop.config、e2000_optee.config、initramfs.config、host_arm64.config、toolchain_buildroot.config |
 | phytium_defconfig | linux_xxx.config、e2000_optee.config、host_arm64.config、toolchain_buildroot.config |
 
@@ -117,6 +118,14 @@ defconfig默认不编译Phytium-optee，如果需要编译Phytium-optee请执行
 （3）镜像的输出位置  
 生成的根文件系统、内核、TEE OS位于output/images目录。  
 后续部署及使用方法，请参考`https://gitee.com/phytium_embedded/phytium-embedded-docs/tree/master/optee`
+
+### 支持kernel_debug
+支持将kernel_debug的一些工具编译安装到Ubuntu系统。kernel_debug工具包含Dynamic debug、FTRACE、KPROBE和BTF等，具体信息请参考：[一些kernel debug config和相关用法](https://gitee.com/phytium_embedded/phytium-linux-kernel/wikis/%E8%B0%83%E8%AF%95%E4%B8%8E%E8%B0%83%E4%BC%98/%E4%B8%80%E4%BA%9Bkernel%20debug%20config%E5%92%8C%E7%9B%B8%E5%85%B3%E7%94%A8%E6%B3%95)   
+如果需要编译kernel_debug请执行：  
+```
+$ ./support/kconfig/merge_config.sh configs/phytium_ubuntu_defconfig configs/kernel_debug.config
+$ make
+```
 
 ### initramfs
 支持为Ubuntu和Debian系统生成initramfs，如果需要使用initramfs，请按照以下步骤编译：  
