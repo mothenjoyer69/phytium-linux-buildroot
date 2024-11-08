@@ -67,7 +67,8 @@ HOST_GCC_COMMON_DEPENDENCIES = \
 	host-gmp \
 	host-mpc \
 	host-mpfr \
-	$(if $(BR2_HOST_ARCH_IS_aarch64),skeleton-custom) \
+	$(if $(and $(BR2_ROOTFS_SKELETON_CUSTOM),$(BR2_HOST_ARCH_IS_aarch64)),skeleton-custom) \
+	$(if $(and $(BR2_PACKAGE_SKELETON_INIT_COMMON),$(BR2_HOST_ARCH_IS_aarch64)),glibc) \
 	$(if $(BR2_BINFMT_FLAT),host-elf2flt)
 
 HOST_GCC_COMMON_CONF_OPTS = \
