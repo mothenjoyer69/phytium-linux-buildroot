@@ -119,6 +119,12 @@ main()
         	sudo chroot ${1} systemctl enable phytium-swap-config.service
 	fi
 
+	# ubtun22 alsa UCM
+        if grep -Eq "^BR2_PACKAGE_PHYTIUM_DESKTOP_TOOLS=y$" ${BR2_CONFIG} && grep -Eq "^BR2_ROOTFS_SKELETON_UBUNTU_JAMMY=y$" ${BR2_CONFIG}; then
+                ln -sf ../../Phytium/phytium_pe220x-/phytium_pe220x-.conf $1/usr/share/alsa/ucm2/conf.d/phytium_pe220x-/phytium_pe220x-.conf
+                ln -sf ../../Phytium/PMDK-I2S/PMDK-I2S.conf $1/usr/share/alsa/ucm2/conf.d/PMDK-I2S/PMDK-I2S.conf
+        fi
+
 	exit $?
 }
 
