@@ -1,5 +1,37 @@
 config BR2_TOOLCHAIN_EXTERNAL_ARM_AARCH64
-	bool "Arm AArch64 2020.11"
+	bool "Arm AArch64 Toolchain"
+	help
+	  Arm toolchain for the AArch64 architecture.
+
+	  This toolchain (x86 cross-compile for AArch64) is from ARM official web site
+	  https://developer.arm.com/open-source/gnu-toolchain
+
+if BR2_TOOLCHAIN_EXTERNAL_ARM_AARCH64
+
+choice
+	prompt "Arm AArch64 Version"
+	default BR2_TOOLCHAIN_EXTERNAL_ARM_AARCH64_11.3 if BR2_ROOTFS_SKELETON_UBUNTU_JAMMY
+	default BR2_TOOLCHAIN_EXTERNAL_ARM_AARCH64_10.2 if BR2_ROOTFS_SKELETON_UBUNTU_FOCAL || BR2_ROOTFS_SKELETON_DEBIAN
+	help
+	  Select the version of arm aarch64 toolchain you wish to use.
+
+config BR2_TOOLCHAIN_EXTERNAL_ARM_AARCH64_11.3
+	bool "Arm AArch64 11.3.rel1"
+	depends on BR2_aarch64
+	depends on BR2_HOSTARCH = "x86_64"
+	depends on !BR2_STATIC_LIBS
+	select BR2_TOOLCHAIN_EXTERNAL_GLIBC
+	select BR2_TOOLCHAIN_HAS_SSP
+	select BR2_INSTALL_LIBSTDCPP
+	select BR2_TOOLCHAIN_HEADERS_AT_LEAST_4_20
+	select BR2_TOOLCHAIN_GCC_AT_LEAST_11
+	select BR2_TOOLCHAIN_HAS_FORTRAN
+	select BR2_TOOLCHAIN_HAS_OPENMP
+	help
+	  Official toolchain (x86 cross-compile for AArch64) from ARM web site, version 11.3.rel1.
+
+config BR2_TOOLCHAIN_EXTERNAL_ARM_AARCH64_10.2
+	bool "Arm AArch64 10.2-2020.11"
 	depends on BR2_aarch64
 	depends on BR2_HOSTARCH = "x86_64"
 	depends on !BR2_STATIC_LIBS
@@ -12,9 +44,13 @@ config BR2_TOOLCHAIN_EXTERNAL_ARM_AARCH64
 	select BR2_TOOLCHAIN_HAS_FORTRAN
 	select BR2_TOOLCHAIN_HAS_OPENMP
 	help
-	  Arm toolchain for the AArch64 architecture.
+	  Official toolchain (x86 cross-compile for AArch64) from ARM web site, version 10.2-2020.11.
 
-	  This is the same toolchain that was previously distributed by
-	  Linaro.
+endchoice
 
-	  https://developer.arm.com/open-source/gnu-toolchain
+config BR2_TOOLCHAIN_EXTERNAL_ARM_AARCH64_VERSION
+	string
+	default "11.3.rel1"     if BR2_TOOLCHAIN_EXTERNAL_ARM_AARCH64_11.3
+	default "10.2-2020.11"     if BR2_TOOLCHAIN_EXTERNAL_ARM_AARCH64_10.2
+
+endif
