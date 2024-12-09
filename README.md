@@ -223,24 +223,21 @@ pyjailhouse安装到/usr/local/lib/python3.x/dist-packages；上述的python3.x�
 在Ubuntu和Debian系统中安装了linux-headers和dkms，从而支持使用dkms来构建内核模块。  
 在配置及编译文件系统时，需要合并x100.config：  
 ```
-$ ./support/kconfig/merge_config.sh configs/phytium_ubuntu_defconfig configs/desktop.config configs/x100.config
+$ ./support/kconfig/merge_config.sh configs/phytium_xxx_defconfig configs/desktop.config configs/x100.config
 $ make
 ```
 系统启动后，可以使用dpkg命令安装X100的deb包。
 
 ### 支持无桌面qt5 eglfs
-支持将qt5 eglfs编译安装到无桌面的Ubuntu20.04和Debian11系统，用来运行在带x100的开发板上。  
+支持将qt5 eglfs编译安装到无桌面的Ubuntu20.04、Ubuntu22.04和Debian11系统，用来运行在带x100的开发板上。  
 如果需要编译qt5 eglfs请执行：  
 ```
-Ubuntu20.04系统：
-$ ./support/kconfig/merge_config.sh configs/phytium_ubuntu_defconfig configs/ubuntu_20.04.config configs/qt5_eglfs.config configs/x100.config
-$ make
-Debian11系统：
-$ ./support/kconfig/merge_config.sh configs/phytium_debian_defconfig configs/qt5_eglfs.config configs/x100.config
+$ ./support/kconfig/merge_config.sh configs/phytium_xxx_defconfig configs/qt5_eglfs.config configs/x100.config
 $ make
 ```
 qt5相关的文件被安装到根文件系统的/usr目录：
-头文件安装到/usr/include/qt5，库安装到/usr/lib，plugins安装到/usr/lib/qt/plugins，examples安装到/usr/lib/qt/examples。
+头文件安装到/usr/include/qt5，库安装到/usr/lib，plugins安装到/usr/lib/qt/plugins，examples安装到/usr/lib/qt/examples。  
+系统启动后，可以使用dpkg命令安装X100的deb包。
 
 ### 支持OpenAMP
 本项目还支持编译OpenAMP，手动编译OpenAMP裸跑二进制镜像请参考：`https://gitee.com/phytium_embedded/phytium-standalone-sdk` ，
