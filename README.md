@@ -79,6 +79,10 @@ phytium_defconfig
 （3）镜像的输出位置  
 生成的根文件系统、内核、img 镜像位于output/images目录。 
 
+### UEFI启动基于BusyBox的最小系统
+UEFI启动时，UART1串口对应的设备文件是ttyAMA0，所以如果要编译基于BusyBox的最小系统，需要将`phytium-linux-buildroot/board/phytium/common/busybox_init_overlay/etc/inittab`中的
+`#ttyAMA0::respawn:/sbin/getty -L ttyAMA0 115200 vt100`一行，取消注释，再执行编译。
+
 ### cpio文件
 将基于busybox的系统，进行cpio打包和压缩生成了rootfs.cpio.gz，使用bootloader可以把它加载到内存中，从内存启动这个根文件系统。  
 
