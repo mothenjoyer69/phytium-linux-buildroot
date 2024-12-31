@@ -53,6 +53,11 @@ define DHCPCD_INSTALL_TARGET_CMDS
 	$(TARGET_MAKE_ENV) $(MAKE) -C $(@D) $(DHCPCD_MAKE_OPTS) install DESTDIR=$(TARGET_DIR)
 endef
 
+define DHCPCD_DENY_CAN_INTERFACE
+	echo "denyinterfaces can*" >> $(TARGET_DIR)/etc/dhcpcd.conf
+endef
+DHCPCD_POST_INSTALL_TARGET_HOOKS += DHCPCD_DENY_CAN_INTERFACE
+
 # When network-manager is enabled together with dhcpcd, it will use
 # dhcpcd as a DHCP client, and will be in charge of running, so we
 # don't want the init script or service file to be installed.
