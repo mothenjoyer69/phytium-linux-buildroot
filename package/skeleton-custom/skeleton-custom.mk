@@ -23,6 +23,41 @@ define SKELETON_CUSTOM_BUILD_CMDS
 		$(EXTRA_ENV) $(s) $(@D) $(call qstrip,$(BR2_ROOTFS_POST_SCRIPT_ARGS))$(sep))
 endef
 
+
+# Given a path, determine the relative prefix (../) needed to return to the
+# root level. Note that the last component is treated as a file component; use a
+# trailing slash to force treating it as a directory. Examples:
+#     relpath_prefix(lib32) = ""
+#     relpath_prefix(lib32/octeon2) = "../"
+#     relpath_prefix(lib32/octeon2/) = "../../"
+#
+# $1: input path
+define relpath_prefix
+$$( \
+        prefix="" ; \
+        nbslashs=`printf $1 | sed 's%[^/]%%g' | wc -c` ; \
+        for slash in `seq 1 $${nbslashs}` ; do \
+                prefix=$${prefix}"../" ; \
+        done ; \
+        printf "$$prefix" ; \
+)
+endef
+
+
+ifeq ($(BR2_TOOLCHAIN_BUILDROOT),y)
+define TOOLCHAIN_BUILDROOT_FIX_SYMLINK_IN_STAGING
+	for link in $$(find $(STAGING_DIR)/usr/lib/aarch64-linux-gnu/ -type l); do \
+		target=$$(readlink $${link}) ; \
+		if [ "$${target}" == "$${target$(SHARP_SIGN)/}" ] ; then \
+			continue ; \
+		fi ; \
+		relpath="$(call relpath_prefix,$${target$(SHARP_SIGN)/})" ; \
+		echo "Fixing symlink $${link} from $${target} to $${relpath}$${target$(SHARP_SIGN)/}" ; \
+		ln -sf $${relpath}$${target$(SHARP_SIGN)/} $${link} ; \
+	done
+endef
+endif
+
 define SKELETON_CUSTOM_INSTALL_TARGET_CMDS
         $(call SYSTEM_RSYNC,$(@D),$(TARGET_DIR))
         $(INSTALL) -m 0644 support/misc/target-dir-warning.txt \
@@ -32,6 +67,7 @@ endef
 
 define SKELETON_CUSTOM_INSTALL_STAGING_CMDS
         $(call SYSTEM_RSYNC,$(@D),$(STAGING_DIR))
+	$(call TOOLCHAIN_BUILDROOT_FIX_SYMLINK_IN_STAGING)
         cd $(STAGING_DIR)/var && rm run && ln -sf ../run run && rm lock && ln -sf ../run/lock lock
 endef
 

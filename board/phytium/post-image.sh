@@ -11,6 +11,7 @@ if grep -Eq "^BR2_ROOTFS_INITRAMFS=y$" ${BR2_CONFIG} && grep -Eq "^BR2_ROOTFS_SK
 	sudo tar xf ${BINARIES_DIR}/rootfs.tar -C ${ROOTFS_DIR}
 	sudo cp ${ROOTFS_DIR}/usr/src/linux-headers-${KERNEL_VERSION}/.config ${ROOTFS_DIR}/boot/config-${KERNEL_VERSION}
 	sudo sed -i 's/FSTYPE=auto/FSTYPE=ext4/g' ${ROOTFS_DIR}/etc/initramfs-tools/initramfs.conf
+	sudo cp $(which qemu-aarch64-static) ${ROOTFS_DIR}/usr/bin
 	sudo chroot ${ROOTFS_DIR} update-initramfs -c -k ${KERNEL_VERSION}
 	sudo mv ${ROOTFS_DIR}/boot/initrd.img-${KERNEL_VERSION} ${BINARIES_DIR}/initrd.img
 	sudo chown -R $USER:$GROUPS ${BINARIES_DIR}/initrd.img

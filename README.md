@@ -9,7 +9,7 @@ Buildroot涉及了rootfs、make、Kconfig、Linux command、Shell scripts、U-Bo
 
 # 开发环境
 ## 系统要求
-Buildroot被设计为在x86 Linux系统上运行，我们只支持在Ubuntu20.04、Ubuntu22.04、Debian11这三种x86主机上运行phytium-linux-buildroot，不支持其他系统。
+我们只支持在Ubuntu20.04、Ubuntu22.04、Debian11这三种主机上运行phytium-linux-buildroot，不支持其他系统。
 Buildroot需要主机系统上安装以下依赖包：
 ```
 $ sudo apt update
@@ -56,13 +56,15 @@ config文件是功能扩展配置文件，具体的文件及功能如下：
 | ros2.config | ros2 |
 | phytiumpi_sdcard.config | 飞腾派配置文件 |
 | kernel_debug.config | 内核debug配置文件 |
+| host_arm64.config | 支持编译主机为arm64主机 |
+| toolchain_buildroot.config | 支持buildroot使用内部工具链 |
 ## 配置文件的组合
 defconfig可以和config文件进行组合，用以扩展特定的功能，defconfig与config的组合关系如下：
 | deconfig | config |
 |------------------------|--------|
-| phytium_ubuntu_defconfig | linux_xxx.config、ubuntu_20.04.config、desktop.config、e2000_optee.config、xenomai_xxx.config、ethercat.config、jailhouse.config、x100.config、qt5_eglfs.config、openamp_xxx.config、initramfs.config、ros2.config、phytiumpi_sdcard.config、kernel_debug.config |
-| phytium_debian_defconfig | linux_xxx.config、desktop.config、e2000_optee.config、xenomai_xxx.config、ethercat.config、jailhouse.config、x100.config、qt5_eglfs.config、openamp_xxx.config、initramfs.config、phytiumpi_sdcard.config |
-| phytium_defconfig | linux_xxx.config、e2000_optee.config、phytiumpi_sdcard.config、xenomai_xxx.config、ethercat.config、jailhouse.config、openamp_xxx.config |
+| phytium_ubuntu_defconfig | linux_xxx.config、ubuntu_20.04.config、desktop.config、e2000_optee.config、xenomai_xxx.config、ethercat.config、jailhouse.config、x100.config、qt5_eglfs.config、openamp_xxx.config、initramfs.config、ros2.config、phytiumpi_sdcard.config、kernel_debug.config、host_arm64.config、toolchain_buildroot.config |
+| phytium_debian_defconfig | linux_xxx.config、desktop.config、e2000_optee.config、xenomai_xxx.config、ethercat.config、jailhouse.config、x100.config、qt5_eglfs.config、openamp_xxx.config、initramfs.config、phytiumpi_sdcard.config 、host_arm64.config、toolchain_buildroot.config |
+| phytium_defconfig | linux_xxx.config、e2000_optee.config、phytiumpi_sdcard.config、xenomai_xxx.config、ethercat.config、jailhouse.config、openamp_xxx.config 、host_arm64.config、toolchain_buildroot.config |
 
 # 编译文件系统
 ## 编译默认配置的文件系统
@@ -306,6 +308,20 @@ BR2_ROOTFS_INITRAMFS_SSH_KEY="/home/xxx/id_rsa.pub"
 （3）镜像的输出位置  
 生成的根文件系统、内核位于 output/images 目录。 sdcard.img 就是 SD 的镜像文件。  
 后续部署及使用方法，请参考`https://gitee.com/phytium_embedded/phytium-embedded-docs/tree/master/phytiumpi/linux`  
+
+### 支持host_arm64
+Buildroot默认采用x86机器作为编译主机，如果需要支持arm64机器作为编译主机，请执行：  
+（1）使用phytium_xxx_defconfig作为基础配置项，合并支持host_arm64的配置：  
+`$ ./support/kconfig/merge_config.sh configs/phytium_xxx_defconfig configs/host_arm64.config`  
+（2）编译  
+`$ make`  
+
+### 支持内部工具链
+phytium-linux-buildroot默认使用外部工具链（预先构建好的交叉编译工具链），如果需要使用内部工具链（Buildroot从源码构建交叉编译工具链），请执行：  
+（1）使用phytium_xxx_defconfig作为基础配置项，合并支持toolchain_buildroot的配置：  
+`$ ./support/kconfig/merge_config.sh configs/phytium_xxx_defconfig configs/toolchain_buildroot.config`  
+（2）编译  
+`$ make`  
 
 ## 清理编译结果
 （1）`$ make clean`  
