@@ -15,7 +15,7 @@ deploy_kernel_headers_6_6 () {
 	cp drivers/dma/virt-dma.h $1/usr/include
 	find $pdir/usr/src/linux-headers-$version -name "*.o" -type f -exec rm -rf {} \;
 	cd $topdir
-	cp -r board/phytium/common/linux-6.6/scripts $pdir/usr/src/linux-headers-$version
+	cp -r board/phytium/common/linux-6.6/$4/scripts $pdir/usr/src/linux-headers-$version
 	mkdir -p $pdir/lib/modules/$version/
 	ln -s /usr/src/linux-headers-$version $pdir/lib/modules/$version/build
 }
@@ -23,6 +23,7 @@ deploy_kernel_headers_6_6 () {
 # $1: $(TARGET_DIR)
 # $2: $(LINUX_VERSION_PROBED)
 # $3: $(LINUX_DIR)
+# $4: $(KERNEL_HEADERS_CUSTOM_SKELETON)
 if [[ $2 = 6.6* ]];then
-	deploy_kernel_headers_6_6 $1 $2 $3
+	deploy_kernel_headers_6_6 $1 $2 $3 $4
 fi
