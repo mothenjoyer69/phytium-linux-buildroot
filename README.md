@@ -55,13 +55,14 @@ config文件是功能扩展配置文件，具体的文件及功能如下：
 | desktop.config | XFCE桌面 |
 | e2000_optee.config | Phytium-optee |
 | host_arm64.config | 支持编译主机为arm64主机 |
+| toolchain_buildroot.config | 支持buildroot使用内部工具链 |
 ## 配置文件的组合
 defconfig可以和config文件进行组合，用以扩展特定的功能，defconfig与config的组合关系如下：
 | deconfig | config |
 |------------------------|--------|
-| phytium_ubuntu_defconfig | linux_xxx.config、desktop.config、e2000_optee.config、host_arm64.config |
-| phytium_debian_defconfig | linux_xxx.config、desktop.config、e2000_optee.config、host_arm64.config |
-| phytium_defconfig | linux_xxx.config、e2000_optee.config |
+| phytium_ubuntu_defconfig | linux_xxx.config、desktop.config、e2000_optee.config、host_arm64.config、toolchain_buildroot.config |
+| phytium_debian_defconfig | linux_xxx.config、desktop.config、e2000_optee.config、host_arm64.config、toolchain_buildroot.config |
+| phytium_defconfig | linux_xxx.config、e2000_optee.config、host_arm64.config、toolchain_buildroot.config |
 | phytium_initrd_defconfig |  |
 
 # 编译文件系统
@@ -129,6 +130,13 @@ $ make
 buildroot默认采用x86机器作为编译主机，如果需要支持arm64机器作为编译主机。请执行：  
 （1）使用phytium_debian_defconfig或phytium_ubuntu_defconfig作为基础配置项，合并支持host_arm64的配置：  
 `$ ./support/kconfig/merge_config.sh configs/phytium_xxx_defconfig configs/host_arm64.config`  
+（2）编译  
+`$ make`  
+
+### 支持内部工具链
+phytium-linux-buildroot默认使用外部工具链（预先构建好的交叉编译工具链），如果需要使用内部工具链（Buildroot从源码构建交叉编译工具链），请执行：  
+（1）使用phytium_xxx_defconfig作为基础配置项，合并支持toolchain_buildroot的配置：  
+`$ ./support/kconfig/merge_config.sh configs/phytium_xxx_defconfig configs/toolchain_buildroot.config`  
 （2）编译  
 `$ make`  
 

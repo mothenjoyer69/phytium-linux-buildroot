@@ -100,6 +100,7 @@ do_distrorfs_first_stage() {
 		 do_recover_from_error "ubuntu-package-installer failed"
 		exit 1
 	fi
+    sudo rm -f $RFSDIR/usr/bin/qemu-${tgtarch}-static
 
     # sudo chroot $RFSDIR systemctl enable systemd-rootfs-resize
     file_s=$(sudo find $RFSDIR -perm -4000)
