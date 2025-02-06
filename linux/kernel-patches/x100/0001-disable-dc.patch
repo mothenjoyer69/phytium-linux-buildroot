@@ -1,0 +1,164 @@
+From c165423ba71a181341fa76c35c34d27a9f29c513 Mon Sep 17 00:00:00 2001
+From: weishanshan1084 <weishanshan1084@phytium.com.cn>
+Date: Thu, 6 Feb 2025 15:18:32 +0800
+Subject: [PATCH] disable dc
+
+Signed-off-by: weishanshan1084 <weishanshan1084@phytium.com.cn>
+---
+ arch/arm64/boot/dts/phytium/pe2202-chillipi-edu-board.dts | 2 +-
+ arch/arm64/boot/dts/phytium/pe2202-demo-ddr4-local.dts    | 2 +-
+ arch/arm64/boot/dts/phytium/pe2202-demo-ddr4.dts          | 2 +-
+ arch/arm64/boot/dts/phytium/pe2202-miniitx-board.dts      | 2 +-
+ arch/arm64/boot/dts/phytium/pe2202-power-board.dts        | 2 +-
+ arch/arm64/boot/dts/phytium/pe2204-come-board.dts         | 2 +-
+ arch/arm64/boot/dts/phytium/pe2204-demo-ddr4-local.dts    | 2 +-
+ arch/arm64/boot/dts/phytium/pe2204-demo-ddr4.dts          | 2 +-
+ arch/arm64/boot/dts/phytium/pe2204-edu-board.dts          | 2 +-
+ arch/arm64/boot/dts/phytium/pe2204-miniitx-board.dts      | 2 +-
+ arch/arm64/boot/dts/phytium/pe2204-vpx-board.dts          | 2 +-
+ 11 files changed, 11 insertions(+), 11 deletions(-)
+
+diff --git a/arch/arm64/boot/dts/phytium/pe2202-chillipi-edu-board.dts b/arch/arm64/boot/dts/phytium/pe2202-chillipi-edu-board.dts
+index e358e7c2393d..20550a2a5595 100644
+--- a/arch/arm64/boot/dts/phytium/pe2202-chillipi-edu-board.dts
++++ b/arch/arm64/boot/dts/phytium/pe2202-chillipi-edu-board.dts
+@@ -311,7 +311,7 @@ &i2s0 {
+ &dc0 {
+ 	pipe_mask = /bits/ 8 <0x2>;
+ 	edp_mask = /bits/ 8 <0x0>;
+-	status = "okay";
++	status = "disabled";
+ };
+ 
+ &i2s_dp1 {
+diff --git a/arch/arm64/boot/dts/phytium/pe2202-demo-ddr4-local.dts b/arch/arm64/boot/dts/phytium/pe2202-demo-ddr4-local.dts
+index 0684e91f7b83..d42947231487 100644
+--- a/arch/arm64/boot/dts/phytium/pe2202-demo-ddr4-local.dts
++++ b/arch/arm64/boot/dts/phytium/pe2202-demo-ddr4-local.dts
+@@ -163,5 +163,5 @@ &i2s0 {
+ &dc0 {
+ 	pipe_mask = /bits/ 8 <0x2>;
+ 	edp_mask = /bits/ 8 <0x0>;
+-	status = "okay";
++	status = "disabled";
+ };
+diff --git a/arch/arm64/boot/dts/phytium/pe2202-demo-ddr4.dts b/arch/arm64/boot/dts/phytium/pe2202-demo-ddr4.dts
+index f9dacea11695..7ef86d237809 100644
+--- a/arch/arm64/boot/dts/phytium/pe2202-demo-ddr4.dts
++++ b/arch/arm64/boot/dts/phytium/pe2202-demo-ddr4.dts
+@@ -218,7 +218,7 @@ &i2s0 {
+ &dc0 {
+ 	pipe_mask = /bits/ 8 <0x2>;
+ 	edp_mask = /bits/ 8 <0x0>;
+-	status = "okay";
++	status = "disabled";
+ };
+ 
+ &i2s_dp1 {
+diff --git a/arch/arm64/boot/dts/phytium/pe2202-miniitx-board.dts b/arch/arm64/boot/dts/phytium/pe2202-miniitx-board.dts
+index 7d06f07cc0fc..68e799d39b29 100644
+--- a/arch/arm64/boot/dts/phytium/pe2202-miniitx-board.dts
++++ b/arch/arm64/boot/dts/phytium/pe2202-miniitx-board.dts
+@@ -279,7 +279,7 @@ &sata1 {
+ };
+ 
+ &dc0 {
+-    status = "okay";
++    status = "disabled";
+     pipe_mask = [02];
+     edp_mask = [00];
+ };
+diff --git a/arch/arm64/boot/dts/phytium/pe2202-power-board.dts b/arch/arm64/boot/dts/phytium/pe2202-power-board.dts
+index b0294d02d950..cf8d2c099e7d 100644
+--- a/arch/arm64/boot/dts/phytium/pe2202-power-board.dts
++++ b/arch/arm64/boot/dts/phytium/pe2202-power-board.dts
+@@ -162,7 +162,7 @@ &macb3 {
+ &dc0 {
+ 	pipe_mask = [02];
+ 	edp_mask = [00];
+-	status = "okay";
++	status = "disabled";
+ };
+ 
+ &can0 {
+diff --git a/arch/arm64/boot/dts/phytium/pe2204-come-board.dts b/arch/arm64/boot/dts/phytium/pe2204-come-board.dts
+index e87b26078224..83cfa2b66f2f 100644
+--- a/arch/arm64/boot/dts/phytium/pe2204-come-board.dts
++++ b/arch/arm64/boot/dts/phytium/pe2204-come-board.dts
+@@ -229,7 +229,7 @@ &hda0 {
+ };
+ 
+ &dc0 {
+-	status = "okay";
++	status = "disabled";
+ 	pipe_mask = [03];
+ 	edp_mask = [00];
+ };
+diff --git a/arch/arm64/boot/dts/phytium/pe2204-demo-ddr4-local.dts b/arch/arm64/boot/dts/phytium/pe2204-demo-ddr4-local.dts
+index 402d07735b86..b4de1d1d2934 100644
+--- a/arch/arm64/boot/dts/phytium/pe2204-demo-ddr4-local.dts
++++ b/arch/arm64/boot/dts/phytium/pe2204-demo-ddr4-local.dts
+@@ -158,7 +158,7 @@ &i2s0 {
+ &dc0 {
+ 	pipe_mask = /bits/ 8 <0x3>;
+ 	edp_mask = /bits/ 8 <0x0>;
+-	status = "okay";
++	status = "disabled";
+ };
+ 
+ &vpu0 {
+diff --git a/arch/arm64/boot/dts/phytium/pe2204-demo-ddr4.dts b/arch/arm64/boot/dts/phytium/pe2204-demo-ddr4.dts
+index c12eb5810524..a0034740d328 100644
+--- a/arch/arm64/boot/dts/phytium/pe2204-demo-ddr4.dts
++++ b/arch/arm64/boot/dts/phytium/pe2204-demo-ddr4.dts
+@@ -214,7 +214,7 @@ &i2s0 {
+ &dc0 {
+ 	pipe_mask = /bits/ 8 <0x3>;
+ 	edp_mask = /bits/ 8 <0x0>;
+-	status = "okay";
++	status = "disabled";
+ };
+ 
+ &i2s_dp0 {
+diff --git a/arch/arm64/boot/dts/phytium/pe2204-edu-board.dts b/arch/arm64/boot/dts/phytium/pe2204-edu-board.dts
+index 7a47cbc375a2..0e8b200740dd 100644
+--- a/arch/arm64/boot/dts/phytium/pe2204-edu-board.dts
++++ b/arch/arm64/boot/dts/phytium/pe2204-edu-board.dts
+@@ -264,7 +264,7 @@ &sata1 {
+ };
+ 
+ &dc0 {
+-	status = "okay";
++	status = "disabled";
+ 	pipe_mask = [01];
+ 	edp_mask = [00];
+ };
+diff --git a/arch/arm64/boot/dts/phytium/pe2204-miniitx-board.dts b/arch/arm64/boot/dts/phytium/pe2204-miniitx-board.dts
+index fe9288f6a175..dfd84f08efae 100644
+--- a/arch/arm64/boot/dts/phytium/pe2204-miniitx-board.dts
++++ b/arch/arm64/boot/dts/phytium/pe2204-miniitx-board.dts
+@@ -234,7 +234,7 @@ &dc0 {
+ 	memory-region = <&display_reserved>;
+ 	pipe_mask = /bits/ 8 <0x3>;
+ 	edp_mask = /bits/ 8 <0x0>;
+-	status = "okay";
++	status = "disabled";
+ };
+ 
+ &i2s0 {
+diff --git a/arch/arm64/boot/dts/phytium/pe2204-vpx-board.dts b/arch/arm64/boot/dts/phytium/pe2204-vpx-board.dts
+index 22c3c4395b9b..1edacef15f37 100644
+--- a/arch/arm64/boot/dts/phytium/pe2204-vpx-board.dts
++++ b/arch/arm64/boot/dts/phytium/pe2204-vpx-board.dts
+@@ -231,7 +231,7 @@ &macb3 {
+ &dc0 {
+ 	pipe_mask = [03];
+ 	edp_mask = [00];
+-	status = "okay";
++	status = "disabled";
+ };
+ 
+ &i2s0 {
+-- 
+2.25.1
+

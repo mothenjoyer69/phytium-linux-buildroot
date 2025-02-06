@@ -1,0 +1,98 @@
+From 87ea1a53e4cec10164a9c0731733fbcc7107d05c Mon Sep 17 00:00:00 2001
+From: weishanshan1084 <weishanshan1084@phytium.com.cn>
+Date: Thu, 6 Feb 2025 15:31:05 +0800
+Subject: [PATCH] disable vpu
+
+Signed-off-by: weishanshan1084 <weishanshan1084@phytium.com.cn>
+---
+ arch/arm64/boot/dts/phytium/pe2204-come-board.dts      | 2 +-
+ arch/arm64/boot/dts/phytium/pe2204-demo-ddr4-local.dts | 2 +-
+ arch/arm64/boot/dts/phytium/pe2204-demo-ddr4.dts       | 2 +-
+ arch/arm64/boot/dts/phytium/pe2204-edu-board.dts       | 2 +-
+ arch/arm64/boot/dts/phytium/pe2204-hanwei-board.dts    | 2 +-
+ arch/arm64/boot/dts/phytium/pe2204-miniitx-board.dts   | 2 +-
+ arch/arm64/boot/dts/phytium/pe2204-vpx-board.dts       | 2 +-
+ 7 files changed, 7 insertions(+), 7 deletions(-)
+
+diff --git a/arch/arm64/boot/dts/phytium/pe2204-come-board.dts b/arch/arm64/boot/dts/phytium/pe2204-come-board.dts
+index 83cfa2b66f2f..a5216cde675b 100644
+--- a/arch/arm64/boot/dts/phytium/pe2204-come-board.dts
++++ b/arch/arm64/boot/dts/phytium/pe2204-come-board.dts
+@@ -264,5 +264,5 @@ &pwm1 {
+ };
+ 
+ &vpu0 {
+-    status = "okay";
++    status = "disabled";
+ };
+diff --git a/arch/arm64/boot/dts/phytium/pe2204-demo-ddr4-local.dts b/arch/arm64/boot/dts/phytium/pe2204-demo-ddr4-local.dts
+index b4de1d1d2934..653f38e978b8 100644
+--- a/arch/arm64/boot/dts/phytium/pe2204-demo-ddr4-local.dts
++++ b/arch/arm64/boot/dts/phytium/pe2204-demo-ddr4-local.dts
+@@ -162,5 +162,5 @@ &dc0 {
+ };
+ 
+ &vpu0 {
+-    status = "okay";
++    status = "disabled";
+ };
+diff --git a/arch/arm64/boot/dts/phytium/pe2204-demo-ddr4.dts b/arch/arm64/boot/dts/phytium/pe2204-demo-ddr4.dts
+index a0034740d328..d33948f538c5 100644
+--- a/arch/arm64/boot/dts/phytium/pe2204-demo-ddr4.dts
++++ b/arch/arm64/boot/dts/phytium/pe2204-demo-ddr4.dts
+@@ -232,5 +232,5 @@ &pmdk_dp {
+ };
+ 
+ &vpu0 {
+-    status = "okay";
++    status = "disabled";
+ };
+diff --git a/arch/arm64/boot/dts/phytium/pe2204-edu-board.dts b/arch/arm64/boot/dts/phytium/pe2204-edu-board.dts
+index 0e8b200740dd..30f79ea3c03e 100644
+--- a/arch/arm64/boot/dts/phytium/pe2204-edu-board.dts
++++ b/arch/arm64/boot/dts/phytium/pe2204-edu-board.dts
+@@ -270,7 +270,7 @@ &dc0 {
+ };
+ 
+ &vpu0 {
+-	status = "okay";
++	status = "disabled";
+ };
+ 
+ &i2s0 {
+diff --git a/arch/arm64/boot/dts/phytium/pe2204-hanwei-board.dts b/arch/arm64/boot/dts/phytium/pe2204-hanwei-board.dts
+index d9e1eae59d98..408d62917009 100644
+--- a/arch/arm64/boot/dts/phytium/pe2204-hanwei-board.dts
++++ b/arch/arm64/boot/dts/phytium/pe2204-hanwei-board.dts
+@@ -214,5 +214,5 @@ &gpio5 {
+ };
+ 
+ &vpu0 {
+-    status = "okay";
++    status = "disabled";
+ };
+diff --git a/arch/arm64/boot/dts/phytium/pe2204-miniitx-board.dts b/arch/arm64/boot/dts/phytium/pe2204-miniitx-board.dts
+index dfd84f08efae..53a311aa0df2 100644
+--- a/arch/arm64/boot/dts/phytium/pe2204-miniitx-board.dts
++++ b/arch/arm64/boot/dts/phytium/pe2204-miniitx-board.dts
+@@ -339,5 +339,5 @@ &rng0 {
+ };
+ 
+ &vpu0 {
+-	status = "okay";
++	status = "disabled";
+ };
+diff --git a/arch/arm64/boot/dts/phytium/pe2204-vpx-board.dts b/arch/arm64/boot/dts/phytium/pe2204-vpx-board.dts
+index 1edacef15f37..3244f872d327 100644
+--- a/arch/arm64/boot/dts/phytium/pe2204-vpx-board.dts
++++ b/arch/arm64/boot/dts/phytium/pe2204-vpx-board.dts
+@@ -321,5 +321,5 @@ &rng0 {
+ };
+ 
+ &vpu0 {
+-    status = "okay";
++    status = "disabled";
+ };
+-- 
+2.25.1
+

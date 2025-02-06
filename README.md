@@ -53,6 +53,7 @@ config文件是功能扩展配置文件，具体的文件及功能如下：
 | linux_xxx.config | 内核配置文件，含有linux 6.6 rt内核版本 |
 | desktop.config | XFCE桌面 |
 | e2000_optee.config | Phytium-optee |
+| x100.config | X100 |
 | initramfs.config | initramfs |
 | kernel_debug.config | 内核debug配置文件 |
 | host_arm64.config | 支持编译主机为arm64主机 |
@@ -61,8 +62,8 @@ config文件是功能扩展配置文件，具体的文件及功能如下：
 defconfig可以和config文件进行组合，用以扩展特定的功能，defconfig与config的组合关系如下：
 | deconfig | config |
 |------------------------|--------|
-| phytium_ubuntu_defconfig | linux_xxx.config、desktop.config、e2000_optee.config、initramfs.config、kernel_debug.config、host_arm64.config、toolchain_buildroot.config |
-| phytium_debian_defconfig | linux_xxx.config、desktop.config、e2000_optee.config、initramfs.config、host_arm64.config、toolchain_buildroot.config |
+| phytium_ubuntu_defconfig | linux_xxx.config、desktop.config、e2000_optee.config、x100.config、initramfs.config、kernel_debug.config、host_arm64.config、toolchain_buildroot.config |
+| phytium_debian_defconfig | linux_xxx.config、desktop.config、e2000_optee.config、x100.config、initramfs.config、host_arm64.config、toolchain_buildroot.config |
 | phytium_defconfig | linux_xxx.config、e2000_optee.config、host_arm64.config、toolchain_buildroot.config |
 
 # 编译文件系统
@@ -122,6 +123,15 @@ defconfig默认不编译Phytium-optee，如果需要编译Phytium-optee请执行
 （3）镜像的输出位置  
 生成的根文件系统、内核、TEE OS位于output/images目录。  
 后续部署及使用方法，请参考`https://gitee.com/phytium_embedded/phytium-embedded-docs/tree/master/optee`
+
+### 支持X100
+在Ubuntu和Debian系统中安装了linux-headers和dkms，从而支持使用dkms来构建内核模块。  
+在配置及编译文件系统时，需要合并x100.config：  
+```
+$ ./support/kconfig/merge_config.sh configs/phytium_xxx_defconfig configs/desktop.config configs/x100.config
+$ make
+```
+系统启动后，可以使用dpkg命令安装X100的deb包。
 
 ### 支持kernel_debug
 支持将kernel_debug的一些工具编译安装到Ubuntu系统。kernel_debug工具包含Dynamic debug、FTRACE、KPROBE和BTF等，具体信息请参考：[一些kernel debug config和相关用法](https://gitee.com/phytium_embedded/phytium-linux-kernel/wikis/%E8%B0%83%E8%AF%95%E4%B8%8E%E8%B0%83%E4%BC%98/%E4%B8%80%E4%BA%9Bkernel%20debug%20config%E5%92%8C%E7%9B%B8%E5%85%B3%E7%94%A8%E6%B3%95)   
