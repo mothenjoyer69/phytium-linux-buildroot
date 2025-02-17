@@ -15,12 +15,8 @@ ENABLED=false
 [[ "$ENABLED" != "true" ]] && exit 0
 
 configure_swap() {
-	# Expose 100% of real memory as swap space by default
-	swap_percent=${SWAP_PERCENTAGE:=100}
-	mem_info=$(LC_ALL=C free -w 2>/dev/null | grep "^Mem" || LC_ALL=C free | grep "^Mem")
-	mem_info=$(echo $mem_info | awk '{print $2}')
-	memory_total=$(( mem_info * 1024 ))
-	swap_total=$(( memory_total * swap_percent / 100 ))
+	# Expose 4GB as swap space by default
+	swap_total=${SWAP_TOTAL:=4G}
 	vm_swappiness=${SWAPPINESS:=60}
 } # configure_swap
 
@@ -28,13 +24,20 @@ activate_swap() {
 	# Return is SWAP is disabled (enabled by default)
 	[[ -n "$SWAP" && "$SWAP" != "true" ]] && return;
 
+	# rm /mnt/phytium.swap for second activate
+	[ -f /mnt/phytium.swap ] && swapoff /mnt/phytium.swap && rm -f /mnt/phytium.swap
 	fallocate -l $swap_total /mnt/phytium.swap
 	chmod 600 /mnt/phytium.swap
 	mkswap /mnt/phytium.swap
 	swapon /mnt/phytium.swap
-	echo '/mnt/phytium.swap swap swap defaults 0 0' | tee -a /etc/fstab
-	# swappiness
-	echo "vm.swappiness=${vm_swappiness}" >> /etc/sysctl.conf
+	if [ ! -f /etc/fstab ]; then
+		echo '/mnt/phytium.swap swap swap defaults 0 0' >> /etc/fstab
+	elif ! grep -q "/mnt/phytium.swap" /etc/fstab; then
+		echo '/mnt/phytium.swap swap swap defaults 0 0' >> /etc/fstab
+	fi
+	if ! grep -q "vm.swappiness" /etc/sysctl.conf; then
+		echo "vm.swappiness=${vm_swappiness}" >> /etc/sysctl.conf
+	fi
 
 } # activate_swap
 
