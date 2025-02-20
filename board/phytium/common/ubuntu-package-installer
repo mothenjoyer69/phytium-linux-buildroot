@@ -78,6 +78,7 @@ do_distrorfs_second_stage() {
 		Pin: release o=LP-PPA-mozillateam
 		Pin-Priority: 1001
 		EOF
+		echo 'Unattended-Upgrade::Package-Blacklist:: "firefox";' | tee /etc/apt/apt.conf.d/52unattended-upgrades-firefox
 	fi
 	DEBIAN_FRONTEND=noninteractive apt -y install firefox || true
 
