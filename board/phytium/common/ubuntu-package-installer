@@ -65,7 +65,9 @@ do_distrorfs_second_stage() {
     echo installed additional packages.
     if [ $6 = desktop ]; then
 	for pkg in xfce4 lightdm; do
-                DEBIAN_FRONTEND=noninteractive apt -y install $pkg || true
+		DEBIAN_FRONTEND=noninteractive apt -y install $pkg || true
+		DEBIAN_FRONTEND=noninteractive apt -y install dbus-x11 || true
+		sudo -u lightdm dbus-launch gsettings set com.canonical.unity.settings-daemon.plugins.power sleep-inactive-ac-type 'nothing' || true
 	done
 	if [ $2 = jammy ]; then
 		sed -i 's/debian-x-terminal-emulator/gnome-terminal/g' /etc/xdg/xfce4/helpers.rc || true
