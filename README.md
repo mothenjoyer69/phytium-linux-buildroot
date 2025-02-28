@@ -14,7 +14,7 @@ Buildroot需要主机系统上安装以下依赖包：
 ```
 $ sudo apt update
 $ sudo apt install debianutils sed make binutils build-essential gcc \
-g++ bash patch gzip bzip2 perl tar cpio unzip rsync file bc wget git \
+g++ bash patch gzip bzip2 perl tar cpio unzip rsync file bc wget git libncurses5-dev \
 debootstrap qemu-user-static binfmt-support debian-archive-keyring
 ```
 对于Debian11系统，需要设置PATH环境变量：`PATH=$PATH:/usr/sbin`  
