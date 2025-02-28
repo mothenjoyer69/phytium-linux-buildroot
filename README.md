@@ -14,7 +14,7 @@ Buildroot涉及了rootfs、make、Kconfig、Linux command、Shell scripts、U-Bo
 ```
 $ sudo apt update
 $ sudo apt install debianutils sed make binutils build-essential gcc \
-g++ bash patch gzip bzip2 perl tar cpio unzip rsync file bc wget git \
+g++ bash patch gzip bzip2 perl tar cpio unzip rsync file bc wget git libncurses5-dev \
 debootstrap qemu-user-static binfmt-support debian-archive-keyring
 ```
 对于Debian12主机系统，还需要：  
