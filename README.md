@@ -58,13 +58,14 @@ config文件是功能扩展配置文件，具体的文件及功能如下：
 | kernel_debug.config | 内核debug配置文件 |
 | host_arm64.config | 支持编译主机为arm64主机 |
 | toolchain_buildroot.config | 支持buildroot使用内部工具链 |
+| amdgpu.config | 支持AMD显卡 |
 ## 配置文件的组合
 defconfig可以和config文件进行组合，用以扩展特定的功能，defconfig与config的组合关系如下：
 | deconfig | config |
 |------------------------|--------|
-| phytium_ubuntu_defconfig | linux_xxx.config、ubuntu_20.04.config、desktop.config、e2000_optee.config、xenomai_xxx.config、ethercat.config、jailhouse.config、x100.config、qt5_eglfs.config、openamp_xxx.config、initramfs.config、ros2.config、phytiumpi_sdcard.config、kernel_debug.config、host_arm64.config、toolchain_buildroot.config |
-| phytium_debian_defconfig | linux_xxx.config、desktop.config、e2000_optee.config、xenomai_xxx.config、ethercat.config、jailhouse.config、x100.config、qt5_eglfs.config、openamp_xxx.config、initramfs.config、phytiumpi_sdcard.config 、host_arm64.config、toolchain_buildroot.config |
-| phytium_defconfig | linux_xxx.config、e2000_optee.config、phytiumpi_sdcard.config、xenomai_xxx.config、ethercat.config、jailhouse.config、openamp_xxx.config 、host_arm64.config、toolchain_buildroot.config |
+| phytium_ubuntu_defconfig | linux_xxx.config、ubuntu_20.04.config、desktop.config、e2000_optee.config、xenomai_xxx.config、ethercat.config、jailhouse.config、x100.config、qt5_eglfs.config、openamp_xxx.config、initramfs.config、ros2.config、phytiumpi_sdcard.config、kernel_debug.config、host_arm64.config、toolchain_buildroot.config、amdgpu.config |
+| phytium_debian_defconfig | linux_xxx.config、desktop.config、e2000_optee.config、xenomai_xxx.config、ethercat.config、jailhouse.config、x100.config、qt5_eglfs.config、openamp_xxx.config、initramfs.config、phytiumpi_sdcard.config 、host_arm64.config、toolchain_buildroot.config、amdgpu.config |
+| phytium_defconfig | linux_xxx.config、e2000_optee.config、phytiumpi_sdcard.config、xenomai_xxx.config、ethercat.config、jailhouse.config、openamp_xxx.config 、host_arm64.config、toolchain_buildroot.config、amdgpu.config |
 
 # 编译文件系统
 ## 编译默认配置的文件系统
@@ -241,7 +242,16 @@ pyjailhouse安装到/usr/local/lib/python3.x/dist-packages；上述的python3.x�
 $ ./support/kconfig/merge_config.sh configs/phytium_xxx_defconfig configs/desktop.config configs/x100.config
 $ make
 ```
-系统启动后，可以使用dpkg命令安装X100的deb包。
+系统启动后，可以使用dpkg命令安装X100的deb包。  
+
+### 支持AMD显卡
+编译Ubuntu和Debian系统时，支持合并amdgpu.config配置项，以达到支持AMD显卡的目的。为避免显示冲突，启用该配置项时，会禁止DC显示和VPU功能。  
+如果需要支持AMD显卡请执行：  
+```
+$ ./support/kconfig/merge_config.sh configs/phytium_xxx_defconfig configs/desktop.config configs/amdgpu.config
+$ make
+```
+AMD显卡对应的固件放在了/lib/firmware/amdgpu和/lib/firmware/radeon目录下。  
 
 ### 支持无桌面qt5 eglfs
 支持将qt5 eglfs编译安装到无桌面的Ubuntu20.04、Ubuntu22.04和Debian11系统，用来运行在带x100的开发板上。  

@@ -1,0 +1,4 @@
+config BR2_PACKAGE_AMDGPU_FIRMWARE
+	bool "amdgpu-firmware"
+	help
+	  amd gpu firmware
