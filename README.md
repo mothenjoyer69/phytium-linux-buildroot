@@ -53,7 +53,11 @@ config文件是功能扩展配置文件，具体的文件及功能如下：
 | linux_xxx.config | 内核配置文件，含有linux 6.6 rt内核版本 |
 | desktop.config | XFCE桌面 |
 | e2000_optee.config | Phytium-optee |
+| xenomai_xxx.config | cobalt_6.6、mercury_6.6 |
+| ethercat.config | ethercat |
+| jailhouse.config | jailhouse |
 | x100.config | X100 |
+| openamp_xxx.config | OpenAMP |
 | initramfs.config | initramfs |
 | kernel_debug.config | 内核debug配置文件 |
 | host_arm64.config | 支持编译主机为arm64主机 |
@@ -63,9 +67,9 @@ config文件是功能扩展配置文件，具体的文件及功能如下：
 defconfig可以和config文件进行组合，用以扩展特定的功能，defconfig与config的组合关系如下：
 | deconfig | config |
 |------------------------|--------|
-| phytium_ubuntu_defconfig | linux_xxx.config、desktop.config、e2000_optee.config、x100.config、initramfs.config、kernel_debug.config、host_arm64.config、toolchain_buildroot.config、amdgpu.config |
-| phytium_debian_defconfig | linux_xxx.config、desktop.config、e2000_optee.config、x100.config、initramfs.config、host_arm64.config、toolchain_buildroot.config、amdgpu.config |
-| phytium_defconfig | linux_xxx.config、e2000_optee.config、host_arm64.config、toolchain_buildroot.config |
+| phytium_ubuntu_defconfig | linux_xxx.config、desktop.config、e2000_optee.config、xenomai_xxx.config、ethercat.config、jailhouse.config、x100.config、openamp_xxx.config、initramfs.config、kernel_debug.config、host_arm64.config、toolchain_buildroot.config、amdgpu.config |
+| phytium_debian_defconfig | linux_xxx.config、desktop.config、e2000_optee.config、xenomai_xxx.config、ethercat.config、jailhouse.config、x100.config、openamp_xxx.config、initramfs.config、host_arm64.config、toolchain_buildroot.config、amdgpu.config |
+| phytium_defconfig | linux_xxx.config、e2000_optee.config、xenomai_xxx.config、ethercat.config、jailhouse.config、openamp_xxx.config、host_arm64.config、toolchain_buildroot.config |
 
 # 编译文件系统
 ## 编译默认配置的文件系统
@@ -125,6 +129,70 @@ defconfig默认不编译Phytium-optee，如果需要编译Phytium-optee请执行
 生成的根文件系统、内核、TEE OS位于output/images目录。  
 后续部署及使用方法，请参考`https://gitee.com/phytium_embedded/phytium-embedded-docs/tree/master/optee`
 
+### 支持xenomai
+xenomai支持E2000、D2000和D3000开发板，关于xenomai的信息请参考：`https://gitee.com/phytium_embedded/linux-kernel-xenomai`  
+支持将xenomai内核及用户态的库、工具编译安装到系统上。如果需要编译xenomai请执行：  
+（1）使用phytium_debian_defconfig、phytium_ubuntu_defconfig或phytium_defconfig作为基础配置项，合并支持xenomai的配置：  
+`$ ./support/kconfig/merge_config.sh configs/phytium_xxx_defconfig configs/xenomai_xxx.config`  
+其中，`xenomai_xxx.config`为以下配置片段文件之一：
+```
+xenomai_cobalt_6.6.config  （xenomai cobalt 6.6内核+xenomai-v3.3.tar.gz）
+xenomai_mercury_6.6.config （linux 6.6 rt内核+xenomai-v3.3.tar.gz）
+```
+（2）编译  
+`$ make`  
+（3）镜像的输出位置  
+生成的根文件系统、内核、img 镜像位于output/images目录。  
+（4）文件的安装路径  
+xenomai用户态的库、工具被安装到根文件系统的/usr/xenomai目录。  
+关于xenomai的启动及测试工具等更多信息，请参考`https://gitee.com/phytium_embedded/phytium-embedded-docs/tree/master/linux/xenomai`   
+
+### 支持ethercat
+ethercat支持E2000开发板，关于ethercat的信息请参考：`https://gitee.com/phytium_embedded/ether-cat`  
+支持将ethercat驱动及用户态的库、工具编译安装到系统上，ethercat支持linux 6.6 rt和xenomai cobalt 6.6内核。如果需要编译ethercat请执行：  
+（1）使用phytium_debian_defconfig、phytium_ubuntu_defconfig或phytium_defconfig作为基础配置项，合并支持rt内核，及ethercat的配置：  
+`./support/kconfig/merge_config.sh configs/phytium_xxx_defconfig configs/linux_6.6_rt.config configs/ethercat.config`  
+或者合并支持xenomai内核：  
+`./support/kconfig/merge_config.sh configs/phytium_xxx_defconfig configs/xenomai_cobalt_6.6.config configs/ethercat.config`  
+（2）编译  
+`$ make`  
+（3）镜像的输出位置  
+生成的根文件系统、内核、img 镜像位于output/images目录。  
+（4）文件的安装路径  
+将ethercat的驱动模块安装到根文件系统的/lib/modules/version/ethercat/目录，并且通过将ec_macb加入/etc/modprobe.d/blacklist.conf
+黑名单的方式，使得开机时不自动加载ec_macb模块，而是让用户手动加载。  
+ethercat用户态的库、工具被安装到根文件系统：  
+配置文件安装到/etc，其它内容分别被安装到/usr目录下的bin，include，lib，sbin，share。  
+关于ethercat的使用方法等更多信息，请参考`https://gitee.com/phytium_embedded/phytium-embedded-docs/tree/master/linux/ethercat`  
+
+### 支持jailhouse
+jailhouse支持E2000、D2000和FT-2000/4开发板，关于jailhouse的信息请参考：`https://gitee.com/phytium_embedded/phytium-jailhouse`  
+支持将jailhouse编译安装到系统上，如果需要编译jailhouse请执行：  
+（1）使用phytium_debian_defconfig、phytium_ubuntu_defconfig或phytium_defconfig作为基础配置项，合并支持jailhouse的配置：  
+`./support/kconfig/merge_config.sh configs/phytium_xxx_defconfig configs/jailhouse.config`    
+（2）编译  
+`$ make`  
+（3）镜像的输出位置  
+生成的根文件系统、内核、img 镜像位于output/images目录。  
+（4）文件的安装路径  
+jailhouse相关的文件被安装到根文件系统：  
+```
+按照Makefile中的规则，
+将jailhouse的驱动jailhouse.ko安装到/lib/modules/version/jailhouse/driver；
+jailhouse.bin安装到/lib/firmware；
+linux-loader.bin安装到/usr/libexec/jailhouse；
+jailhouse和ivshmem-demo安装到/usr/sbin；
+python helper脚本安装到/usr/libexec/jailhouse；
+jailhouse-config-collect.tmpl和root-cell-config.c.tmpl安装到/usr/share/jailhouse；
+jailhouse-completion.bash安装到/usr/share/bash-completion/completions/并改名为jailhouse；
+另外，还将configs/*/*.cell安装到/etc/jailhouse；
+inmates/demos/*/*.bin安装到/usr/libexec/jailhouse/demos；
+configs/arm64/dts/*.dtb安装到/usr/libexec/jailhouse/dtb；
+pyjailhouse安装到/usr/lib/python3.11/site-packages，
+通过/usr/lib/python3/dist-packages/pyjailhouse.pth文件，将pyjailhouse模块添加到python模块的搜索路径。
+```
+关于jailhouse的使用方法等更多信息，请参考`https://gitee.com/phytium_embedded/phytium-jailhouse/blob/master/Readme.md`  
+
 ### 支持X100
 在Ubuntu和Debian系统中安装了linux-headers和dkms，从而支持使用dkms来构建内核模块。  
 在配置及编译文件系统时，需要合并x100.config：  
@@ -142,6 +210,24 @@ $ ./support/kconfig/merge_config.sh configs/phytium_xxx_defconfig configs/deskto
 $ make
 ```
 AMD显卡对应的固件放在了/lib/firmware/amdgpu和/lib/firmware/radeon目录下。  
+
+### 支持OpenAMP
+本项目还支持编译OpenAMP，手动编译OpenAMP裸跑二进制镜像请参考：`https://gitee.com/phytium_embedded/phytium-standalone-sdk` ，
+手动编译OpenAMP FreeRTOS二进制镜像请参考：`https://gitee.com/phytium_embedded/phytium-free-rtos-sdk`  
+Buildroot中集成了OpenAMP裸跑二进制镜像和OpenAMP FreeRTOS二进制镜像，支持将OpenAMP二进制镜像、用户空间测试程序编译并安装到系统上，
+OpenAMP支持linux 6.6内核。如果需要编译OpenAMP请执行：   
+（1）根据自己开发板的CPU型号，修改configs/openamp_standalone.config中的变量BR2_PACKAGE_PHYTIUM_STANDALONE_CPU_NAME，
+以及configs/openamp_free_rtos.config中的变量BR2_PACKAGE_PHYTIUM_FREE_RTOS_CPU_NAME，支持的值有”e2000q”, “phytiumpi”, “d2000”, “ft2004”。  
+（2）使用phytium_debian_defconfig、phytium_ubuntu_defconfig或phytium_defconfig作为基础配置项，合并支持openamp的配置：  
+`./support/kconfig/merge_config.sh configs/phytium_xxx_defconfig configs/openamp_xxx.config`   
+其中，`openamp_xxx.config`为`openamp_standalone.config`或`openamp_free_rtos.config`。  
+（3）编译  
+`$ make`  
+（4）镜像的输出位置  
+生成的根文件系统、内核、img 镜像位于output/images目录。  
+（5）文件的安装路径  
+将OpenAMP二进制镜像openamp_core0.elf安装到/lib/firmware；用户空间测试程序安装到/usr/bin。  
+关于OpenAMP的使用方法等更多信息，请参考`https://gitee.com/phytium_embedded/phytium-embedded-docs/tree/master/open-amp`  
 
 ### 支持kernel_debug
 支持将kernel_debug的一些工具编译安装到Ubuntu系统。kernel_debug工具包含Dynamic debug、FTRACE、KPROBE和BTF等，具体信息请参考：[一些kernel debug config和相关用法](https://gitee.com/phytium_embedded/phytium-linux-kernel/wikis/%E8%B0%83%E8%AF%95%E4%B8%8E%E8%B0%83%E4%BC%98/%E4%B8%80%E4%BA%9Bkernel%20debug%20config%E5%92%8C%E7%9B%B8%E5%85%B3%E7%94%A8%E6%B3%95)   
