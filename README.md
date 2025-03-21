@@ -58,12 +58,13 @@ config文件是功能扩展配置文件，具体的文件及功能如下：
 | kernel_debug.config | 内核debug配置文件 |
 | host_arm64.config | 支持编译主机为arm64主机 |
 | toolchain_buildroot.config | 支持buildroot使用内部工具链 |
+| amdgpu.config | 支持AMD显卡 |
 ## 配置文件的组合
 defconfig可以和config文件进行组合，用以扩展特定的功能，defconfig与config的组合关系如下：
 | deconfig | config |
 |------------------------|--------|
-| phytium_ubuntu_defconfig | linux_xxx.config、desktop.config、e2000_optee.config、x100.config、initramfs.config、kernel_debug.config、host_arm64.config、toolchain_buildroot.config |
-| phytium_debian_defconfig | linux_xxx.config、desktop.config、e2000_optee.config、x100.config、initramfs.config、host_arm64.config、toolchain_buildroot.config |
+| phytium_ubuntu_defconfig | linux_xxx.config、desktop.config、e2000_optee.config、x100.config、initramfs.config、kernel_debug.config、host_arm64.config、toolchain_buildroot.config、amdgpu.config |
+| phytium_debian_defconfig | linux_xxx.config、desktop.config、e2000_optee.config、x100.config、initramfs.config、host_arm64.config、toolchain_buildroot.config、amdgpu.config |
 | phytium_defconfig | linux_xxx.config、e2000_optee.config、host_arm64.config、toolchain_buildroot.config |
 
 # 编译文件系统
@@ -131,7 +132,16 @@ defconfig默认不编译Phytium-optee，如果需要编译Phytium-optee请执行
 $ ./support/kconfig/merge_config.sh configs/phytium_xxx_defconfig configs/desktop.config configs/x100.config
 $ make
 ```
-系统启动后，可以使用dpkg命令安装X100的deb包。
+系统启动后，可以使用dpkg命令安装X100的deb包。  
+
+### 支持AMD显卡
+编译Ubuntu和Debian系统时，支持合并amdgpu.config配置项，以达到支持AMD显卡的目的。为避免显示冲突，启用该配置项时，会禁止DC显示和VPU功能。  
+如果需要支持AMD显卡请执行：  
+```
+$ ./support/kconfig/merge_config.sh configs/phytium_xxx_defconfig configs/desktop.config configs/amdgpu.config
+$ make
+```
+AMD显卡对应的固件放在了/lib/firmware/amdgpu和/lib/firmware/radeon目录下。  
 
 ### 支持kernel_debug
 支持将kernel_debug的一些工具编译安装到Ubuntu系统。kernel_debug工具包含Dynamic debug、FTRACE、KPROBE和BTF等，具体信息请参考：[一些kernel debug config和相关用法](https://gitee.com/phytium_embedded/phytium-linux-kernel/wikis/%E8%B0%83%E8%AF%95%E4%B8%8E%E8%B0%83%E4%BC%98/%E4%B8%80%E4%BA%9Bkernel%20debug%20config%E5%92%8C%E7%9B%B8%E5%85%B3%E7%94%A8%E6%B3%95)   

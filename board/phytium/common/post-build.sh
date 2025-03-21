@@ -21,7 +21,12 @@ main()
                 ln -sf ../../Phytium/phytium_pe220x-/phytium_pe220x-.conf $1/usr/share/alsa/ucm2/conf.d/phytium_pe220x-/phytium_pe220x-.conf
                 ln -sf ../../Phytium/PMDK-I2S/PMDK-I2S.conf $1/usr/share/alsa/ucm2/conf.d/PMDK-I2S/PMDK-I2S.conf
         fi
-
+	
+	if grep -Eq "^BR2_PACKAGE_AMDGPU_FIRMWARE=y$" ${BR2_CONFIG}; then
+		echo "blacklist phytium_dc_drm" >> $1/etc/modprobe.d/blacklist.conf
+		echo "blacklist vxd" >> $1/etc/modprobe.d/blacklist.conf
+		echo "blacklist img_mem" >> $1/etc/modprobe.d/blacklist.conf
+	fi
 	exit $?
 }
 
