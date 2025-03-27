@@ -7,7 +7,6 @@ config BR2_PACKAGE_GSTREAMER1
 	depends on BR2_USE_WCHAR # glib2
 	depends on BR2_TOOLCHAIN_HAS_THREADS # glib2
 	depends on BR2_USE_MMU # glib2
-	select BR2_PACKAGE_LIBGLIB2
 	help
 	  GStreamer is an open source multimedia framework. This 1.x
 	  version of Gstreamer is incompatible with Gstreamer 0.10.x.
@@ -15,6 +14,11 @@ config BR2_PACKAGE_GSTREAMER1
 	  https://gstreamer.freedesktop.org/
 
 if BR2_PACKAGE_GSTREAMER1
+
+config BR2_PACKAGE_GSTREAMER1_VERSION
+	string
+	default "1.22.12" if BR2_ROOTFS_SKELETON_DEBIAN_BOOKWORM || BR2_ROOTFS_SKELETON_DEFAULT
+	default "1.24.8"  if BR2_ROOTFS_SKELETON_UBUNTU_NOBLE
 
 config BR2_PACKAGE_GSTREAMER1_CHECK
 	bool "enable unit test libraries"
