@@ -27,8 +27,11 @@ $ sudo apt update
 $ sudo apt install -t bookworm-backports debootstrap
 ```
 
-## 下载phytium-linux-buildroot
-`$ git clone https://gitee.com/phytium_embedded/phytium-linux-buildroot.git`
+## 下载phytium-linux-buildroot并切换到2024.02分支
+```
+$ git clone https://gitee.com/phytium_embedded/phytium-linux-buildroot.git
+$ git checkout -b 2024.02 origin/2024.02
+```
 
 # 默认配置文件和扩展配置文件
 为飞腾CPU平台构建的文件系统的配置文件位于configs目录。  
@@ -258,7 +261,7 @@ BR2_ROOTFS_INITRAMFS_SSH_KEY="/home/xxx/id_rsa.pub"
 
 ### 支持host_arm64
 buildroot默认采用x86机器作为编译主机，如果需要支持arm64机器作为编译主机。请执行：  
-（1）使用phytium_debian_defconfig或phytium_ubuntu_defconfig作为基础配置项，合并支持host_arm64的配置：  
+（1）使用phytium_debian_defconfig、phytium_ubuntu_defconfig或phytium_defconfig作为基础配置项，合并支持host_arm64的配置：  
 `$ ./support/kconfig/merge_config.sh configs/phytium_xxx_defconfig configs/host_arm64.config`  
 （2）编译  
 `$ make`  
@@ -454,7 +457,7 @@ $ make
 ```
 board/phytium/common/post-custom-skeleton-ubuntu.sh
 board/phytium/common/ubuntu-package-installer
-board/phytium/common/post-custom-skeleton-debian-11.sh
+board/phytium/common/post-custom-skeleton-debian.sh
 board/phytium/common/debian-package-installer
 ```
 中的`mirrors.tuna.tsinghua.edu.cn`改为`mirrors.ustc.edu.cn`
