@@ -120,6 +120,15 @@ configs/linux_5.10_rt.config
 （3）镜像的输出位置  
 生成的根文件系统、内核、img 镜像位于output/images目录。
 
+### 同时更换Linux内核版本和Ubuntu版本
+比如，需要编译Linux4.19内核的Ubuntu20.04请执行：  
+（1）使用phytium_ubuntu_defconfig作为基础配置项，合并支持Linux-4.19内核、Ubuntu20.04的配置：  
+`$ ./support/kconfig/merge_config.sh configs/phytium_ubuntu_defconfig configs/linux_4.19.config configs/ubuntu_20.04.config`  
+（2）编译  
+`$ make`  
+（3）镜像的输出位置  
+生成的根文件系统、内核、img 镜像位于output/images目录。
+
 ### 支持XFCE桌面
 （1）使用phytium_debian_defconfig或phytium_ubuntu_defconfig作为基础配置项，合并支持desktop的配置：  
 `$ ./support/kconfig/merge_config.sh configs/phytium_xxx_defconfig configs/desktop.config`  
