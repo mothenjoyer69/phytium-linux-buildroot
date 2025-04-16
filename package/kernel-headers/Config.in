@@ -1,0 +1,6 @@
+config BR2_PACKAGE_KERNEL_HEADERS
+	bool "linux kernel headers"
+	depends on BR2_LINUX_KERNEL
+	help
+	  This package is used to provide Linux kernel headers for
+	  building out-of-tree kernel modules.
