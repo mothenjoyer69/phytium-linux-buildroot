@@ -72,6 +72,11 @@ config BR2_PACKAGE_ROS2
 	help
           Install ROS 2 Humble Hawksbill.
 
+config BR2_PACKAGE_GNOME
+	bool "GNOME desktop environment"
+	help
+          Install GNOME desktop environment.
+
 config BR2_TARGET_GENERIC_HOSTNAME
         string "System hostname"
         default "buildroot"

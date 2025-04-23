@@ -32,6 +32,7 @@ do_distrorfs_first_stage() {
 # $7: desktop or base
 # $8: ssh public key
 # $9: ros2
+# ${10}: gnome or xfce4
 
     DISTROTYPE=$5
     [ -z "$RFSDIR" ] && RFSDIR=$2
@@ -102,7 +103,7 @@ do_distrorfs_first_stage() {
 	sudo chroot $RFSDIR dpkg --configure -a
     fi
 
-    sudo chroot $RFSDIR ubuntu-package-installer $1 $4 $5 $3 $6 $7 $9
+    sudo chroot $RFSDIR ubuntu-package-installer $1 $4 $5 $3 $6 $7 $9 ${10}
 	if [ "x$?" != "x0" ]; then
 		 do_recover_from_error "ubuntu-package-installer failed"
 		exit 1
@@ -232,13 +233,23 @@ ros2()
 	fi
 }
 
+DE()
+{
+	if grep -Eq "^BR2_PACKAGE_GNOME=y$" ${BR2_CONFIG}; then
+		echo "gnome"
+	else
+		echo "xfce4"
+	fi
+}
+
+
 main()
 {
 	# $1 - the current rootfs directory, skeleton-custom or target
 	sudo rm -rf $1/*
 
 	# run first stage do_distrorfs_first_stage arm64 ${1} ubuntu-additional_packages_list focal ubuntu
-	do_distrorfs_first_stage $(arch_type) ${1} ubuntu-additional_packages_list $(ubuntu_distro) ubuntu $(plat_name) $(full_rtf) $(initramfs_ssh_key) $(ros2)
+	do_distrorfs_first_stage $(arch_type) ${1} ubuntu-additional_packages_list $(ubuntu_distro) ubuntu $(plat_name) $(full_rtf) $(initramfs_ssh_key) $(ros2) $(DE)
 
 	# change the hostname to "platforms-Ubuntu"
 	echo $(plat_name)-Ubuntu > ${1}/etc/hostname
