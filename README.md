@@ -45,6 +45,7 @@ config文件是功能扩展配置文件，具体的文件及功能如下：
 | linux_xxx.config | 内核配置文件，含有linux 4.19、4.19 rt和5.10 rt内核版本 |
 | ubuntu_20.04.config | Ubuntu20.04 |
 | desktop.config | XFCE桌面 |
+| desktop_gnome.config | GNOME桌面 |
 | e2000_optee.config | Phytium-optee |
 | xenomai_xxx.config | cobalt_4.19、cobalt_5.10、mercury_4.19和mercury_5.10 |
 | ethercat.config | ethercat |
@@ -63,7 +64,7 @@ config文件是功能扩展配置文件，具体的文件及功能如下：
 defconfig可以和config文件进行组合，用以扩展特定的功能，defconfig与config的组合关系如下：
 | deconfig | config |
 |------------------------|--------|
-| phytium_ubuntu_defconfig | linux_xxx.config、ubuntu_20.04.config、desktop.config、e2000_optee.config、xenomai_xxx.config、ethercat.config、jailhouse.config、x100.config、qt5_eglfs.config、openamp_xxx.config、initramfs.config、ros2.config、phytiumpi_sdcard.config、kernel_debug.config、host_arm64.config、toolchain_buildroot.config、amdgpu.config |
+| phytium_ubuntu_defconfig | linux_xxx.config、ubuntu_20.04.config、desktop.config、desktop_gnome.config、e2000_optee.config、xenomai_xxx.config、ethercat.config、jailhouse.config、x100.config、qt5_eglfs.config、openamp_xxx.config、initramfs.config、ros2.config、phytiumpi_sdcard.config、kernel_debug.config、host_arm64.config、toolchain_buildroot.config、amdgpu.config |
 | phytium_debian_defconfig | linux_xxx.config、desktop.config、e2000_optee.config、xenomai_xxx.config、ethercat.config、jailhouse.config、x100.config、qt5_eglfs.config、openamp_xxx.config、initramfs.config、phytiumpi_sdcard.config 、host_arm64.config、toolchain_buildroot.config、amdgpu.config |
 | phytium_defconfig | linux_xxx.config、e2000_optee.config、phytiumpi_sdcard.config、xenomai_xxx.config、ethercat.config、jailhouse.config、openamp_xxx.config 、host_arm64.config、toolchain_buildroot.config、amdgpu.config |
 
@@ -137,31 +138,20 @@ configs/linux_5.10_rt.config
 `$ make`  
 （3）镜像的输出位置  
 生成的根文件系统、内核位于output/images 目录。  
-#### Ubuntu系统安装桌面
-`./support/kconfig/merge_config.sh configs/phytium_ubuntu_defconfig configs/desktop.config`默认安装了xfce桌面，配置并编译它可以获得带xfce桌面的Ubuntu系统。如果需要在开发板上安装其他桌面，重新配置并编译`phytium_ubuntu_defconfig`，然后在开发板启动这个不带桌面的Ubuntu系统，登录系统。  
-##### 动态获取 IP 地址 
+
+### Ubuntu系统支持GNOME桌面
+（1）使用phytium_ubuntu_defconfig作为基础配置项，合并支持desktop_gnome的配置：  
 ```
-$ sudo dhclient
-$ ping www.baidu.com
+Ubuntu22.04系统：
+$ ./support/kconfig/merge_config.sh configs/phytium_ubuntu_defconfig configs/desktop_gnome.config
+Ubuntu20.04系统：
+$ ./support/kconfig/merge_config.sh configs/phytium_ubuntu_defconfig configs/ubuntu_20.04.config configs/desktop_gnome.config
 ```
-##### 安装桌面
-###### 安装GNOME桌面
-```
-$ sudo apt update
-$ sudo apt -y install ubuntu-gnome-desktop
-```
-###### 安装KDE桌面
-```
-$ sudo apt update
-$ sudo apt -y install kubuntu-desktop
-```
-###### 安装XFCE桌面
-```
-$ sudo apt update
-$ sudo apt -y install xfce4 xfce4-terminal
-在安装过程中，它会要求你选择显示管理器是gdm3还是lightdm，这里选择的是lightdm。  
-安装完成后重启系统，在图形登录界面点击用户名右边的ubuntu logo按钮，选择桌面环境“Xfce Session”，输入密码登录。
-```
+（2）编译  
+`$ make`  
+（3）镜像的输出位置  
+生成的根文件系统、内核位于output/images 目录。  
+
 ### 支持Phytium-optee
 Phytium-optee只支持E2000开发板，关于Phytium-optee的信息请参考：`https://gitee.com/phytium_embedded/phytium-optee`  
 defconfig默认不编译Phytium-optee，如果需要编译Phytium-optee请执行：  
