@@ -69,7 +69,7 @@ do_distrorfs_second_stage() {
 
     export LC_ALL=C LANGUAGE=C LANG=C
 
-    echo installing base packages: $pkglist
+    echo installing base packages
     for pkg in $additional_base_packages_list; do
 	echo Installing $pkg ...
 	DEBIAN_FRONTEND=noninteractive apt-get -y -o Dpkg::Options::="--force-confdef" -o Dpkg::Options::="--force-confold" install $pkg || exit 1
@@ -117,11 +117,17 @@ do_distrorfs_second_stage() {
 		echo "SSLOptions MinTLS1.2" >> /etc/cups/cupsd.conf
 	fi
 
-	echo installing desktop packages: $pkglist
+	echo installing desktop packages
 	for pkg in $additional_desktop_packages_list; do
 		echo Installing $pkg ...
 		DEBIAN_FRONTEND=noninteractive apt-get -y -o Dpkg::Options::="--force-confdef" -o Dpkg::Options::="--force-confold" install $pkg || exit 1
 	done
+    elif [ $6 = weston ]; then
+	echo installing weston packages list packages
+        for pkg in $additonal_weston_qlauncher_packages_list; do
+                echo Installing $pkg ...
+                DEBIAN_FRONTEND=noninteractive apt-get -y -o Dpkg::Options::="--force-confdef" -o Dpkg::Options::="--force-confold" install $pkg || exit 1
+        done
     fi
 
     if dpkg -s openssh-server &> /dev/null; then

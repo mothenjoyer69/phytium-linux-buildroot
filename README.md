@@ -66,12 +66,13 @@ config文件是功能扩展配置文件，具体的文件及功能如下：
 | host_arm64.config | 支持编译主机为arm64主机 |
 | toolchain_buildroot.config | 支持buildroot使用内部工具链 |
 | amdgpu.config | 支持AMD显卡 |
+| weston.config | 支持简单的weston桌面 |
 ## 配置文件的组合
 defconfig可以和config文件进行组合，用以扩展特定的功能，defconfig与config的组合关系如下：
 | deconfig | config |
 |------------------------|--------|
-| phytium_ubuntu_defconfig | linux_xxx.config、desktop.config、e2000_optee.config、xenomai_xxx.config、ethercat.config、jailhouse.config、x100.config、openamp_xxx.config、initramfs.config、kernel_debug.config、host_arm64.config、toolchain_buildroot.config、amdgpu.config |
-| phytium_debian_defconfig | linux_xxx.config、desktop.config、e2000_optee.config、xenomai_xxx.config、ethercat.config、jailhouse.config、x100.config、openamp_xxx.config、initramfs.config、host_arm64.config、toolchain_buildroot.config、amdgpu.config |
+| phytium_ubuntu_defconfig | linux_xxx.config、desktop.config、e2000_optee.config、xenomai_xxx.config、ethercat.config、jailhouse.config、x100.config、openamp_xxx.config、initramfs.config、kernel_debug.config、host_arm64.config、toolchain_buildroot.config、amdgpu.config、weston.config |
+| phytium_debian_defconfig | linux_xxx.config、desktop.config、e2000_optee.config、xenomai_xxx.config、ethercat.config、jailhouse.config、x100.config、openamp_xxx.config、initramfs.config、host_arm64.config、toolchain_buildroot.config、amdgpu.config、weston.config |
 | phytium_defconfig | linux_xxx.config、e2000_optee.config、xenomai_xxx.config、ethercat.config、jailhouse.config、openamp_xxx.config、host_arm64.config、toolchain_buildroot.config |
 
 # 编译文件系统
@@ -272,6 +273,18 @@ phytium-linux-buildroot默认使用外部工具链（预先构建好的交叉编
 `$ ./support/kconfig/merge_config.sh configs/phytium_xxx_defconfig configs/toolchain_buildroot.config`  
 （2）编译  
 `$ make`  
+
+### 支持weston+qlauncher
+Wayland是一个用于替代X Window System（通常简称为X）的计算机显示服务器通信协议，旨在提供更现代、简化和高性能的图形用户界面（GUI）体验。  
+Weston作为Wayland协议的一个示例实现，主要目的是作为Wayland协议的参考实现，但它的设计允许它运行在不同的图形环境中，包括传统的X11环境。  
+weston.config实现了weston+qlauncher的简单桌面，显示服务默认使用Weston drm后端，并提供了一个简单的qt launcher应用。  
+如果需要使用weston+qlauncher功能，请使用不带桌面的配置项phytium_xxx_defconfig，合并weston.config配置项：  
+`./support/kconfig/merge_config.sh configs/phytium_xxx_defconfig configs/weston.config`  
+其中，phytium_xxx_defconfig可以是phytium_debian_defconfig或者phytium_ubuntu_defconfig。  
+（2）编译  
+`$ make`  
+（3）镜像的输出位置  
+生成的根文件系统、内核、sdcard.img 镜像位于output/images目录。  
 
 ## 清理编译结果
 （1）`$ make clean`  

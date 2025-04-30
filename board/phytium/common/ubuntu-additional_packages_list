@@ -3,6 +3,8 @@ additional_full_packages_list=" "
 
 additional_desktop_packages_list="network-manager-gnome xfce4-screenshooter adwaita-icon-theme-full libxmuu-dev libxrender-dev libxft-dev"
 
+additonal_weston_qlauncher_packages_list="xwayland weston qtbase5-dev qtbase5-dev-tools qtwayland5 libqt5serialport5 libqt5serialport5-dev qtwebengine5-* libqt5webengine5"
+
 # for Lite userland gathered from main repo
 additional_base_packages_list="net-tools iputils-ping gcc g++ vim make autoconf automake libtool pkg-config bison bc flex libssl-dev openssh-server python-is-python3 \
 libgstreamer1.0-0 gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-plugins-bad gstreamer1.0-plugins-ugly gstreamer1.0-libav gstreamer1.0-tools \
