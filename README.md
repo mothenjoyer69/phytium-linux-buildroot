@@ -17,7 +17,15 @@ $ sudo apt install debianutils sed make binutils build-essential gcc \
 g++ bash patch gzip bzip2 perl tar cpio unzip rsync file bc wget git libncurses5-dev \
 debootstrap qemu-user-static binfmt-support debian-archive-keyring
 ```
-对于Debian11系统，需要设置PATH环境变量：`PATH=$PATH:/usr/sbin`  
+对于Debian11主机系统，还需要：  
+（1）设置PATH环境变量：`PATH=$PATH:/usr/sbin`  
+（2）从Debian11 backports源安装debootstrap 1.0.128+nmu2+deb12u1~bpo11+1版本：  
+确保在/etc/apt/sources.list中添加了Debian11 backports源，例如`deb http://ftp.cn.debian.org/debian bullseye-backports main`，
+然后运行
+```
+$ sudo apt update
+$ sudo apt install -t bullseye-backports debootstrap
+```
 
 ## 下载phytium-linux-buildroot
 `$ git clone https://gitee.com/phytium_embedded/phytium-linux-buildroot.git`
@@ -62,7 +70,7 @@ config文件是功能扩展配置文件，具体的文件及功能如下：
 | amdgpu.config | 支持AMD显卡 |
 | weston.config | 支持简单的weston桌面 |
 ## 配置文件的组合
-defconfig可以和config文件进行组合，用以扩展特定的功能，defconfig与config的组合关系如下：
+defconfig可以和config文件进行组合（一个defconfig可以和多个config文件组合），用以扩展特定的功能，defconfig与config的组合关系如下：
 | deconfig | config |
 |------------------------|--------|
 | phytium_ubuntu_defconfig | linux_xxx.config、ubuntu_20.04.config、desktop.config、desktop_gnome.config、e2000_optee.config、xenomai_xxx.config、ethercat.config、jailhouse.config、x100.config、qt5_eglfs.config、openamp_xxx.config、initramfs.config、ros2.config、phytiumpi_sdcard.config、kernel_debug.config、host_arm64.config、toolchain_buildroot.config、amdgpu.config、weston.config  |
@@ -140,14 +148,9 @@ configs/linux_5.10_rt.config
 （3）镜像的输出位置  
 生成的根文件系统、内核位于output/images 目录。  
 
-### Ubuntu系统支持GNOME桌面
-（1）使用phytium_ubuntu_defconfig作为基础配置项，合并支持desktop_gnome的配置：  
-```
-Ubuntu22.04系统：
-$ ./support/kconfig/merge_config.sh configs/phytium_ubuntu_defconfig configs/desktop_gnome.config
-Ubuntu20.04系统：
-$ ./support/kconfig/merge_config.sh configs/phytium_ubuntu_defconfig configs/ubuntu_20.04.config configs/desktop_gnome.config
-```
+### 支持GNOME桌面
+（1）使用phytium_debian_defconfig或phytium_ubuntu_defconfig作为基础配置项，合并支持desktop_gnome的配置：  
+`$ ./support/kconfig/merge_config.sh configs/phytium_xxx_defconfig configs/desktop_gnome.config`  
 （2）编译  
 `$ make`  
 （3）镜像的输出位置  
@@ -539,3 +542,21 @@ board/phytium/common/debian-package-installer
 3. 在Ubuntu或Debian上安装完cpufreq-utils，CPU调频模式不再是performance。  
 安装了cpufreq-utils以后，会同时安装一个/etc/init.d/cpufrequtils脚本，这个脚本在启动后会将cpufreq的模式设置为ondemand动态调频。
 可以把这个脚本改一下：将ENABLE改为false，便不会修改cpufreq策略，或者将GOVERNOR=“performance”。  
+4. 在Ubuntu20.04或Debian11主机系统编译Ubuntu22.04报错
+```
+E: No such script: /usr/share/debootstrap/scripts/jammy
+installing for second-stage ...
+chroot: failed to runcommand '/debootstrap/debootstrap': No such file or directory
+```
+报错原因是安装的debootstrap软件包版本缺少/usr/share/debootstrap/scripts/jammy文件，需要重新安装debootstrap。  
+对于Ubuntu20.04主机系统，需要卸载重新安装debootstrap：
+```
+$ sudo apt --purge remove debootstrap
+$ sudo apt update
+$ sudo apt install debootstrap
+```
+对于Debian11主机系统，需要从Debian11 backports源安装debootstrap：
+```
+$ sudo apt update
+$ sudo apt install -t bullseye-backports debootstrap
+```
