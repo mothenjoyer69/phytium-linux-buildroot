@@ -15,6 +15,7 @@ do_distrorfs_second_stage() {
     echo "4." $4
     echo "5." $5
     echo "6." $6
+    echo "7." $7
     if [ ! -d /home/user ]; then
     	useradd -m -d /home/user -s /bin/bash user
     	gpasswd -a user sudo
@@ -61,9 +62,13 @@ do_distrorfs_second_stage() {
 
     echo installed additional packages.
     if [ $6 = desktop ]; then
-	for pkg in task-xfce-desktop; do
-                DEBIAN_FRONTEND=noninteractive apt -y install $pkg || true
-	done
+	if [ $7 = xfce4 ]; then
+		DEBIAN_FRONTEND=noninteractive apt -y install task-xfce-desktop || true
+	elif [ $7 = gnome ]; then
+		DEBIAN_FRONTEND=noninteractive apt -y install task-gnome-desktop || true
+		sudo -u Debian-gdm dbus-launch gsettings set org.gnome.settings-daemon.plugins.power sleep-inactive-ac-type 'nothing' || true
+		sed -i '$a ExecStartPre=/usr/lib/gdm3/gdm-wait-for-drm' /lib/systemd/system/gdm.service || true
+	fi
 	usermod -a -G video,render,audio user
 
 	#cups disable TLSv1.0 and TLSv1.1
@@ -123,5 +128,5 @@ do_distrorfs_second_stage() {
     rm -f packagelist
 }
 
-do_distrorfs_second_stage $1 $2 $3 $4 $5 $6
+do_distrorfs_second_stage $1 $2 $3 $4 $5 $6 $7
 # end second stage installing

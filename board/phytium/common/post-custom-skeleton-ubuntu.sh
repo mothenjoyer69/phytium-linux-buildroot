@@ -241,8 +241,10 @@ DE()
 {
 	if grep -Eq "^BR2_PACKAGE_GNOME=y$" ${BR2_CONFIG}; then
 		echo "gnome"
-	else
+	elif grep -Eq "^BR2_PACKAGE_XFCE=y$" ${BR2_CONFIG}; then
 		echo "xfce4"
+	else
+		echo "no_desktop"
 	fi
 }
 

@@ -78,9 +78,6 @@ do_distrorfs_second_stage() {
 	elif [ $8 = gnome ]; then
 		DEBIAN_FRONTEND=noninteractive apt -y install ubuntu-gnome-desktop || true
 		DEBIAN_FRONTEND=noninteractive apt remove --purge -y sssd && apt autoremove -y || true
-		if [ $2 = jammy ]; then
-			sed -i 's/#WaylandEnable=false/WaylandEnable=false/g' /etc/gdm3/custom.conf || true
-		fi
 	fi
 
 	if [ $2 = jammy ]; then
