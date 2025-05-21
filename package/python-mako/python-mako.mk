@@ -14,9 +14,5 @@ PYTHON_MAKO_LICENSE_FILES = LICENSE
 # In host build, setup.py tries to download markupsafe if it is not installed
 HOST_PYTHON_MAKO_DEPENDENCIES = host-python-markupsafe
 
-ifeq ($(BR2_ROOTFS_SKELETON_CUSTOM),y)
-PYTHON_MAKO_INSTALL_TARGET = NO
-endif
-
 $(eval $(python-package))
 $(eval $(host-python-package))
