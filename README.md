@@ -175,10 +175,10 @@ xenomai支持E2000和D2000开发板，关于xenomai的信息请参考：`https:/
 `$ ./support/kconfig/merge_config.sh configs/phytium_xxx_defconfig configs/xenomai_xxx.config`  
 其中，`xenomai_xxx.config`为以下配置片段文件之一：
 ```
-xenomai_cobalt_4.19.config  （xenomai cobalt 4.19内核+xenomai-v3.1.3.tar.gz）
-xenomai_cobalt_5.10.config  （xenomai cobalt 5.10内核+xenomai-v3.2.4.tar.gz）
-xenomai_mercury_4.19.config （linux 4.19 rt内核+xenomai-v3.1.3.tar.gz）
-xenomai_mercury_5.10.config （linux 5.10 rt内核+xenomai-v3.2.4.tar.gz）
+xenomai_cobalt_4.19.config  （xenomai cobalt 4.19内核+xenomai-v3.1.5.tar.gz）
+xenomai_cobalt_5.10.config  （xenomai cobalt 5.10内核+xenomai-v3.2.6.tar.gz）
+xenomai_mercury_4.19.config （linux 4.19 rt内核+xenomai-v3.1.5.tar.gz）
+xenomai_mercury_5.10.config （linux 5.10 rt内核+xenomai-v3.2.6.tar.gz）
 ```
 （2）编译  
 `$ make`  
@@ -186,7 +186,7 @@ xenomai_mercury_5.10.config （linux 5.10 rt内核+xenomai-v3.2.4.tar.gz）
 生成的根文件系统、内核、img 镜像位于output/images目录。  
 （4）文件的安装路径  
 xenomai用户态的库、工具被安装到根文件系统的/usr/xenomai目录。  
-关于xenomai的启动及测试工具等更多信息，请参考`https://gitee.com/phytium_embedded/phytium-embedded-docs/tree/master/xenomai`   
+关于xenomai的启动及测试工具等更多信息，请参考`https://gitee.com/phytium_embedded/phytium-embedded-docs/tree/master/linux/xenomai`   
 
 ### 支持ethercat
 ethercat支持E2000开发板，关于ethercat的信息请参考：`https://gitee.com/phytium_embedded/ether-cat`  
@@ -206,7 +206,7 @@ ethercat支持E2000开发板，关于ethercat的信息请参考：`https://gitee
 黑名单的方式，使得开机时不自动加载ec_macb模块，而是让用户手动加载。  
 ethercat用户态的库、工具被安装到根文件系统：  
 配置文件安装到/etc，其它内容分别被安装到/usr目录下的bin，include，lib，sbin，share。  
-关于ethercat的使用方法等更多信息，请参考`https://gitee.com/phytium_embedded/phytium-embedded-docs/tree/master/ethercat`  
+关于ethercat的使用方法等更多信息，请参考`https://gitee.com/phytium_embedded/phytium-embedded-docs/tree/master/linux/ethercat`  
 
 ### 支持jailhouse
 jailhouse支持E2000、D2000和FT-2000/4开发板，关于jailhouse的信息请参考：`https://gitee.com/phytium_embedded/phytium-jailhouse`  
@@ -220,12 +220,19 @@ jailhouse支持E2000、D2000和FT-2000/4开发板，关于jailhouse的信息请�
 （4）文件的安装路径  
 jailhouse相关的文件被安装到根文件系统：  
 ```
-按照Makefile中的规则，将jailhouse的驱动jailhouse.ko安装到/lib/modules/version/jailhouse/driver；jailhouse.bin安装到/lib/firmware；
-linux-loader.bin安装到/usr/local/libexec/jailhouse；jailhouse和ivshmem-demo安装到/usr/local/sbin；
-python helper脚本安装到/usr/local/libexec/jailhouse；jailhouse-config-collect.tmpl和root-cell-config.c.tmpl
-安装到/usr/local/share/jailhouse；jailhouse-completion.bash安装到/usr/share/bash-completion/completions/并改名为jailhouse；
-另外，还将configs/*/*.cell安装到/etc/jailhouse；inmates/demos/*/*.bin安装到/usr/local/libexec/jailhouse/demos；configs/arm64/dts/*.dtb安装到/usr/local/libexec/jailhouse/dtb；
-pyjailhouse安装到/usr/local/lib/python3.x/dist-packages；上述的python3.x，对于Ubuntu\Debian\minimal系统分别是python3.8\python3.9\python3.10。
+按照Makefile中的规则，
+将jailhouse的驱动jailhouse.ko安装到/lib/modules/version/jailhouse/driver；
+jailhouse.bin安装到/lib/firmware；
+linux-loader.bin安装到/usr/libexec/jailhouse；
+jailhouse和ivshmem-demo安装到/usr/sbin；
+python helper脚本安装到/usr/libexec/jailhouse；
+jailhouse-config-collect.tmpl和root-cell-config.c.tmpl安装到/usr/share/jailhouse；
+jailhouse-completion.bash安装到/usr/share/bash-completion/completions/并改名为jailhouse；
+另外，还将configs/*/*.cell安装到/etc/jailhouse；
+inmates/demos/*/*.bin安装到/usr/libexec/jailhouse/demos；
+configs/arm64/dts/*.dtb安装到/usr/libexec/jailhouse/dtb；
+pyjailhouse安装到/usr/lib/python3.10/site-packages，
+通过/usr/lib/python3/dist-packages/pyjailhouse.pth文件，将pyjailhouse模块添加到python模块的搜索路径。
 ```
 关于jailhouse的使用方法等更多信息，请参考`https://gitee.com/phytium_embedded/phytium-jailhouse/blob/master/Readme.md`  
 
