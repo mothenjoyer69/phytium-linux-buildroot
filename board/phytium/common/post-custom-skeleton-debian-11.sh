@@ -118,6 +118,8 @@ do_distrorfs_first_stage() {
     done
     sudo chmod u+s $RFSDIR/sbin/unix_chkpwd
 
+    sudo cp -f board/phytium/common/rootfs_resize.sh $RFSDIR/usr/bin/
+
     if [ $distro = bullseye ]; then
 	echo debian,11 | tee $RFSDIR/etc/.firststagedone 1>/dev/null
     elif [ $distro = bionic ]; then
