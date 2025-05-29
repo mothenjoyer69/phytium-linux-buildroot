@@ -1,0 +1,5 @@
+config BR2_PACKAGE_QLAUNCHER_BIN
+	bool "qlauncher bin"
+	depends on BR2_ROOTFS_SKELETON_UBUNTU_FOCAL
+	help
+	  A simple launcher for Qt applications.

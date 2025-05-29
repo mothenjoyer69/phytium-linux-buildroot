@@ -53,7 +53,7 @@ do_distrorfs_second_stage() {
 
     export LC_ALL=C LANGUAGE=C LANG=C
 
-    echo installing base packages: $pkglist
+    echo installing base packages
     for pkg in $additional_base_packages_list; do
 	echo Installing $pkg ...
 	DEBIAN_FRONTEND=noninteractive apt-get -y -o Dpkg::Options::="--force-confdef" -o Dpkg::Options::="--force-confold" install $pkg || exit 1
@@ -78,9 +78,6 @@ do_distrorfs_second_stage() {
 	elif [ $8 = gnome ]; then
 		DEBIAN_FRONTEND=noninteractive apt -y install ubuntu-gnome-desktop || true
 		DEBIAN_FRONTEND=noninteractive apt remove --purge -y sssd && apt autoremove -y || true
-		if [ $2 = jammy ]; then
-			sed -i 's/#WaylandEnable=false/WaylandEnable=false/g' /etc/gdm3/custom.conf || true
-		fi
 	fi
 
 	if [ $2 = jammy ]; then
@@ -104,7 +101,7 @@ do_distrorfs_second_stage() {
                 echo "SSLOptions MinTLS1.2" >> /etc/cups/cupsd.conf
         fi
 
-	echo installing desktop packages: $pkglist
+	echo installing desktop packages
 	for pkg in $additional_desktop_packages_list; do
 		echo Installing $pkg ...
 		DEBIAN_FRONTEND=noninteractive apt-get -y -o Dpkg::Options::="--force-confdef" -o Dpkg::Options::="--force-confold" install $pkg || exit 1
@@ -116,6 +113,15 @@ do_distrorfs_second_stage() {
 		DEBIAN_FRONTEND=noninteractive apt -y update || true
 		DEBIAN_FRONTEND=noninteractive apt -y install ros-humble-desktop || true
 		DEBIAN_FRONTEND=noninteractive apt -y install ros-dev-tools || true
+	fi
+    elif [ $6 = weston ]; then
+        echo installing weston packages list packages
+        for pkg in $additonal_weston_qlauncher_packages_list; do
+                echo Installing $pkg ...
+                DEBIAN_FRONTEND=noninteractive apt-get -y -o Dpkg::Options::="--force-confdef" -o Dpkg::Options::="--force-confold" install $pkg || exit 1
+        done
+	if [ $2 = focal ]; then
+		systemctl disable gdm
 	fi
     fi
 

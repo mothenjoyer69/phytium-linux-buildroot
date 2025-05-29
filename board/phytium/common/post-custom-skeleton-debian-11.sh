@@ -33,6 +33,7 @@ do_distrorfs_first_stage() {
 # $6: plat name
 # $7: desktop or base
 # $8: ssh public key
+# $9: gnome or xfce4
 
     DISTROTYPE=$5
     [ -z "$RFSDIR" ] && RFSDIR=$2
@@ -78,6 +79,11 @@ do_distrorfs_first_stage() {
 	sudo cp -f $8 $RFSDIR/etc/dropbear-initramfs/authorized_keys
     fi
 
+    if [ $9 = gnome ]; then
+	sudo mkdir -p $RFSDIR/usr/lib/gdm3
+	sudo cp -f board/phytium/common/gdm-wait-for-drm $RFSDIR/usr/lib/gdm3/
+    fi
+
     if [ ! -d $RFSDIR/debootstrap ]; then
         echo "testdeboot"
 	export LANG=en_US.UTF-8
@@ -97,7 +103,7 @@ do_distrorfs_first_stage() {
 	sudo chroot $RFSDIR dpkg --configure -a
     fi
 
-    sudo chroot $RFSDIR debian-package-installer $1 $distro $5 $3 $6 $7
+    sudo chroot $RFSDIR debian-package-installer $1 $distro $5 $3 $6 $7 $9
 	if [ "x$?" != "x0" ]; then
 		 do_recover_from_error "debian-package-installer failed"
 		exit 1
@@ -111,6 +117,8 @@ do_distrorfs_first_stage() {
         sudo chmod u+s $f
     done
     sudo chmod u+s $RFSDIR/sbin/unix_chkpwd
+
+    sudo cp -f board/phytium/common/rootfs_resize.sh $RFSDIR/usr/bin/
 
     if [ $distro = bullseye ]; then
 	echo debian,11 | tee $RFSDIR/etc/.firststagedone 1>/dev/null
@@ -189,7 +197,11 @@ full_rtf()
 	if grep -Eq "^BR2_PACKAGE_ROOTFS_DESKTOP=y$" ${BR2_CONFIG}; then
 		echo "desktop"
 	else
-		echo "base"
+		if grep -Eq "^BR2_PACKAGE_WESTON_QLAUNCHER=y$" ${BR2_CONFIG}; then
+                        echo "weston"
+                else
+                        echo "base"
+                fi
 	fi
 }
 
@@ -203,13 +215,25 @@ initramfs_ssh_key()
 	fi
 }
 
+DE()
+{
+	if grep -Eq "^BR2_PACKAGE_GNOME=y$" ${BR2_CONFIG}; then
+		echo "gnome"
+	elif grep -Eq "^BR2_PACKAGE_XFCE=y$" ${BR2_CONFIG}; then
+		echo "xfce4"
+	else
+		echo "no_desktop"
+	fi
+}
+
 main()
 {
 	# $1 - the current rootfs directory, skeleton-custom or target
 	sudo rm -rf $1/*
 
 	# run first stage do_distrorfs_first_stage arm64 ${1} ubuntu-additional_packages_list bullseye debian
-	do_distrorfs_first_stage $(arch_type) ${1} ubuntu-additional_packages_list bullseye debian $(plat_name) $(full_rtf) $(initramfs_ssh_key)
+	do_distrorfs_first_stage $(arch_type) ${1} ubuntu-additional_packages_list bullseye debian $(plat_name) $(full_rtf) $(initramfs_ssh_key) $(DE)
+
 
 	# change the hostname to "platforms-Ubuntu"
 	echo $(plat_name)-debian > ${1}/etc/hostname

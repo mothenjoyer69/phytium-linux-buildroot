@@ -67,15 +67,30 @@ config BR2_PACKAGE_ROOTFS_DESKTOP
 	help
           Ubuntu desktop.
 
-config BR2_PACKAGE_ROS2
-	bool "ros2"
+if BR2_PACKAGE_ROOTFS_DESKTOP
+
+choice
+	prompt "Choose desktop environment"
+	default BR2_PACKAGE_XFCE
+
+config BR2_PACKAGE_XFCE
+	bool "Xfce desktop environment"
 	help
-          Install ROS 2 Humble Hawksbill.
+	  Install Xfce desktop environment.
 
 config BR2_PACKAGE_GNOME
 	bool "GNOME desktop environment"
 	help
           Install GNOME desktop environment.
+
+endchoice
+
+endif
+
+config BR2_PACKAGE_ROS2
+	bool "ros2"
+	help
+          Install ROS 2 Humble Hawksbill.
 
 config BR2_TARGET_GENERIC_HOSTNAME
         string "System hostname"

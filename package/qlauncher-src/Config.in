@@ -1,0 +1,7 @@
+config BR2_PACKAGE_QLAUNCHER_SRC
+	bool "qlauncher src"
+	depends on BR2_ROOTFS_SKELETON_UBUNTU_JAMMY || BR2_ROOTFS_SKELETON_DEBIAN 
+	select BR2_PACKAGE_QT5BASE
+	select BR2_PACKAGE_PCRE2
+	help
+	  A simple launcher for Qt applications.

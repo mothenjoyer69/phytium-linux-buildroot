@@ -80,6 +80,20 @@ define SKELETON_CUSTOM_REMOVE_PERMISSION_FOR_SSH_FILES
 endef
 SKELETON_CUSTOM_POST_INSTALL_TARGET_HOOKS += SKELETON_CUSTOM_REMOVE_PERMISSION_FOR_SSH_FILES
 
+# set permissions for different desktop environments
+ifeq ($(BR2_PACKAGE_ROOTFS_DESKTOP),y)
+ifeq ($(BR2_PACKAGE_GNOME),y)
+ifeq ($(BR2_ROOTFS_SKELETON_UBUNTU),y)
+SKELETON_CUSTOM_PERMISSIONS = /var/lib/gdm3 r 755 gdm gdm - - - - -
+else ifeq ($(BR2_ROOTFS_SKELETON_DEBIAN),y)
+SKELETON_CUSTOM_PERMISSIONS = /var/lib/gdm3 r 755 Debian-gdm Debian-gdm - - - - -
+endif
+else # Xfce desktop environment
+SKELETON_CUSTOM_PERMISSIONS = /var/lib/lightdm r 755 lightdm lightdm - - - - -
+endif
+endif
+
+
 else
 
 SKELETON_CUSTOM_PATH = $(call qstrip,$(BR2_ROOTFS_SKELETON_CUSTOM_PATH))

@@ -3,4 +3,4 @@ config BR2_PACKAGE_RPMSG_DEMO
 	help
 	  Phytium openamp rpmsg-demo.
 
-	  https://gitee.com/phytium_embedded/phytium-embedded-docs/blob/master/open-amp/rpmsg-demo.c
+	  https://gitee.com/phytium_embedded/phytium-embedded-docs/blob/master/open-amp/rpmsg-demo-single.c

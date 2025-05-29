@@ -117,7 +117,8 @@ do_distrorfs_first_stage() {
         sudo chmod u+s $f
     done
     sudo chmod u+s $RFSDIR/sbin/unix_chkpwd
- 
+    
+    sudo cp -f board/phytium/common/rootfs_resize.sh $RFSDIR/usr/bin/ 
     if dpkg-query -l snapd | grep ii 1>/dev/null; then
         chmod +rw -R $RFSDIR/var/lib/snapd/
     fi
@@ -201,7 +202,11 @@ full_rtf()
 	if grep -Eq "^BR2_PACKAGE_ROOTFS_DESKTOP=y$" ${BR2_CONFIG}; then
 		echo "desktop"
 	else
-		echo "base"
+		if grep -Eq "^BR2_PACKAGE_WESTON_QLAUNCHER=y$" ${BR2_CONFIG}; then
+                        echo "weston"
+                else
+                        echo "base"
+                fi
 	fi
 }
 
@@ -237,8 +242,10 @@ DE()
 {
 	if grep -Eq "^BR2_PACKAGE_GNOME=y$" ${BR2_CONFIG}; then
 		echo "gnome"
-	else
+	elif grep -Eq "^BR2_PACKAGE_XFCE=y$" ${BR2_CONFIG}; then
 		echo "xfce4"
+	else
+		echo "no_desktop"
 	fi
 }
 

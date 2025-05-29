@@ -17,7 +17,15 @@ $ sudo apt install debianutils sed make binutils build-essential gcc \
 g++ bash patch gzip bzip2 perl tar cpio unzip rsync file bc wget git libncurses5-dev \
 debootstrap qemu-user-static binfmt-support debian-archive-keyring
 ```
-对于Debian11系统，需要设置PATH环境变量：`PATH=$PATH:/usr/sbin`  
+对于Debian11主机系统，还需要：  
+（1）设置PATH环境变量：`PATH=$PATH:/usr/sbin`  
+（2）从Debian11 backports源安装debootstrap 1.0.128+nmu2+deb12u1~bpo11+1版本：  
+确保在/etc/apt/sources.list中添加了Debian11 backports源，例如`deb http://ftp.cn.debian.org/debian bullseye-backports main`，
+然后运行
+```
+$ sudo apt update
+$ sudo apt install -t bullseye-backports debootstrap
+```
 
 ## 下载phytium-linux-buildroot
 `$ git clone https://gitee.com/phytium_embedded/phytium-linux-buildroot.git`
@@ -60,12 +68,13 @@ config文件是功能扩展配置文件，具体的文件及功能如下：
 | host_arm64.config | 支持编译主机为arm64主机 |
 | toolchain_buildroot.config | 支持buildroot使用内部工具链 |
 | amdgpu.config | 支持AMD显卡 |
+| weston.config | 支持简单的weston桌面 |
 ## 配置文件的组合
-defconfig可以和config文件进行组合，用以扩展特定的功能，defconfig与config的组合关系如下：
+defconfig可以和config文件进行组合（一个defconfig可以和多个config文件组合），用以扩展特定的功能，defconfig与config的组合关系如下：
 | deconfig | config |
 |------------------------|--------|
-| phytium_ubuntu_defconfig | linux_xxx.config、ubuntu_20.04.config、desktop.config、desktop_gnome.config、e2000_optee.config、xenomai_xxx.config、ethercat.config、jailhouse.config、x100.config、qt5_eglfs.config、openamp_xxx.config、initramfs.config、ros2.config、phytiumpi_sdcard.config、kernel_debug.config、host_arm64.config、toolchain_buildroot.config、amdgpu.config |
-| phytium_debian_defconfig | linux_xxx.config、desktop.config、e2000_optee.config、xenomai_xxx.config、ethercat.config、jailhouse.config、x100.config、qt5_eglfs.config、openamp_xxx.config、initramfs.config、phytiumpi_sdcard.config 、host_arm64.config、toolchain_buildroot.config、amdgpu.config |
+| phytium_ubuntu_defconfig | linux_xxx.config、ubuntu_20.04.config、desktop.config、desktop_gnome.config、e2000_optee.config、xenomai_xxx.config、ethercat.config、jailhouse.config、x100.config、qt5_eglfs.config、openamp_xxx.config、initramfs.config、ros2.config、phytiumpi_sdcard.config、kernel_debug.config、host_arm64.config、toolchain_buildroot.config、amdgpu.config、weston.config  |
+| phytium_debian_defconfig | linux_xxx.config、desktop.config、e2000_optee.config、xenomai_xxx.config、ethercat.config、jailhouse.config、x100.config、qt5_eglfs.config、openamp_xxx.config、initramfs.config、phytiumpi_sdcard.config 、host_arm64.config、toolchain_buildroot.config、amdgpu.config、weston.config |
 | phytium_defconfig | linux_xxx.config、e2000_optee.config、phytiumpi_sdcard.config、xenomai_xxx.config、ethercat.config、jailhouse.config、openamp_xxx.config 、host_arm64.config、toolchain_buildroot.config、amdgpu.config |
 
 # 编译文件系统
@@ -139,14 +148,9 @@ configs/linux_5.10_rt.config
 （3）镜像的输出位置  
 生成的根文件系统、内核位于output/images 目录。  
 
-### Ubuntu系统支持GNOME桌面
-（1）使用phytium_ubuntu_defconfig作为基础配置项，合并支持desktop_gnome的配置：  
-```
-Ubuntu22.04系统：
-$ ./support/kconfig/merge_config.sh configs/phytium_ubuntu_defconfig configs/desktop_gnome.config
-Ubuntu20.04系统：
-$ ./support/kconfig/merge_config.sh configs/phytium_ubuntu_defconfig configs/ubuntu_20.04.config configs/desktop_gnome.config
-```
+### 支持GNOME桌面
+（1）使用phytium_debian_defconfig或phytium_ubuntu_defconfig作为基础配置项，合并支持desktop_gnome的配置：  
+`$ ./support/kconfig/merge_config.sh configs/phytium_xxx_defconfig configs/desktop_gnome.config`  
 （2）编译  
 `$ make`  
 （3）镜像的输出位置  
@@ -171,10 +175,10 @@ xenomai支持E2000和D2000开发板，关于xenomai的信息请参考：`https:/
 `$ ./support/kconfig/merge_config.sh configs/phytium_xxx_defconfig configs/xenomai_xxx.config`  
 其中，`xenomai_xxx.config`为以下配置片段文件之一：
 ```
-xenomai_cobalt_4.19.config  （xenomai cobalt 4.19内核+xenomai-v3.1.3.tar.gz）
-xenomai_cobalt_5.10.config  （xenomai cobalt 5.10内核+xenomai-v3.2.4.tar.gz）
-xenomai_mercury_4.19.config （linux 4.19 rt内核+xenomai-v3.1.3.tar.gz）
-xenomai_mercury_5.10.config （linux 5.10 rt内核+xenomai-v3.2.4.tar.gz）
+xenomai_cobalt_4.19.config  （xenomai cobalt 4.19内核+xenomai-v3.1.5.tar.gz）
+xenomai_cobalt_5.10.config  （xenomai cobalt 5.10内核+xenomai-v3.2.6.tar.gz）
+xenomai_mercury_4.19.config （linux 4.19 rt内核+xenomai-v3.1.5.tar.gz）
+xenomai_mercury_5.10.config （linux 5.10 rt内核+xenomai-v3.2.6.tar.gz）
 ```
 （2）编译  
 `$ make`  
@@ -182,7 +186,7 @@ xenomai_mercury_5.10.config （linux 5.10 rt内核+xenomai-v3.2.4.tar.gz）
 生成的根文件系统、内核、img 镜像位于output/images目录。  
 （4）文件的安装路径  
 xenomai用户态的库、工具被安装到根文件系统的/usr/xenomai目录。  
-关于xenomai的启动及测试工具等更多信息，请参考`https://gitee.com/phytium_embedded/phytium-embedded-docs/tree/master/xenomai`   
+关于xenomai的启动及测试工具等更多信息，请参考`https://gitee.com/phytium_embedded/phytium-embedded-docs/tree/master/linux/xenomai`   
 
 ### 支持ethercat
 ethercat支持E2000开发板，关于ethercat的信息请参考：`https://gitee.com/phytium_embedded/ether-cat`  
@@ -202,7 +206,7 @@ ethercat支持E2000开发板，关于ethercat的信息请参考：`https://gitee
 黑名单的方式，使得开机时不自动加载ec_macb模块，而是让用户手动加载。  
 ethercat用户态的库、工具被安装到根文件系统：  
 配置文件安装到/etc，其它内容分别被安装到/usr目录下的bin，include，lib，sbin，share。  
-关于ethercat的使用方法等更多信息，请参考`https://gitee.com/phytium_embedded/phytium-embedded-docs/tree/master/ethercat`  
+关于ethercat的使用方法等更多信息，请参考`https://gitee.com/phytium_embedded/phytium-embedded-docs/tree/master/linux/ethercat`  
 
 ### 支持jailhouse
 jailhouse支持E2000、D2000和FT-2000/4开发板，关于jailhouse的信息请参考：`https://gitee.com/phytium_embedded/phytium-jailhouse`  
@@ -216,12 +220,19 @@ jailhouse支持E2000、D2000和FT-2000/4开发板，关于jailhouse的信息请�
 （4）文件的安装路径  
 jailhouse相关的文件被安装到根文件系统：  
 ```
-按照Makefile中的规则，将jailhouse的驱动jailhouse.ko安装到/lib/modules/version/jailhouse/driver；jailhouse.bin安装到/lib/firmware；
-linux-loader.bin安装到/usr/local/libexec/jailhouse；jailhouse和ivshmem-demo安装到/usr/local/sbin；
-python helper脚本安装到/usr/local/libexec/jailhouse；jailhouse-config-collect.tmpl和root-cell-config.c.tmpl
-安装到/usr/local/share/jailhouse；jailhouse-completion.bash安装到/usr/share/bash-completion/completions/并改名为jailhouse；
-另外，还将configs/*/*.cell安装到/etc/jailhouse；inmates/demos/*/*.bin安装到/usr/local/libexec/jailhouse/demos；configs/arm64/dts/*.dtb安装到/usr/local/libexec/jailhouse/dtb；
-pyjailhouse安装到/usr/local/lib/python3.x/dist-packages；上述的python3.x，对于Ubuntu\Debian\minimal系统分别是python3.8\python3.9\python3.10。
+按照Makefile中的规则，
+将jailhouse的驱动jailhouse.ko安装到/lib/modules/version/jailhouse/driver；
+jailhouse.bin安装到/lib/firmware；
+linux-loader.bin安装到/usr/libexec/jailhouse；
+jailhouse和ivshmem-demo安装到/usr/sbin；
+python helper脚本安装到/usr/libexec/jailhouse；
+jailhouse-config-collect.tmpl和root-cell-config.c.tmpl安装到/usr/share/jailhouse；
+jailhouse-completion.bash安装到/usr/share/bash-completion/completions/并改名为jailhouse；
+另外，还将configs/*/*.cell安装到/etc/jailhouse；
+inmates/demos/*/*.bin安装到/usr/libexec/jailhouse/demos；
+configs/arm64/dts/*.dtb安装到/usr/libexec/jailhouse/dtb；
+pyjailhouse安装到/usr/lib/python3.10/site-packages，
+通过/usr/lib/python3/dist-packages/pyjailhouse.pth文件，将pyjailhouse模块添加到python模块的搜索路径。
 ```
 关于jailhouse的使用方法等更多信息，请参考`https://gitee.com/phytium_embedded/phytium-jailhouse/blob/master/Readme.md`  
 
@@ -257,7 +268,7 @@ qt5相关的文件被安装到根文件系统的/usr目录：
 ### 支持OpenAMP
 本项目还支持编译OpenAMP，手动编译OpenAMP裸跑二进制镜像请参考：`https://gitee.com/phytium_embedded/phytium-standalone-sdk` ，
 手动编译OpenAMP FreeRTOS二进制镜像请参考：`https://gitee.com/phytium_embedded/phytium-free-rtos-sdk`  
-Buildroot中集成了OpenAMP裸跑二进制镜像和OpenAMP FreeRTOS二进制镜像，支持将OpenAMP二进制镜像、用户空间测试程序编译并安装到系统上，OpenAMP支持linux 4.19，linux 5.10内核。如果需要编译OpenAMP请执行：   
+Buildroot中集成了OpenAMP裸跑二进制镜像和OpenAMP FreeRTOS二进制镜像，支持将OpenAMP二进制镜像、用户空间测试程序编译并安装到系统上，OpenAMP支持linux 5.10内核。如果需要编译OpenAMP请执行：   
 （1）根据自己开发板的CPU型号，修改configs/openamp_standalone.config中的变量BR2_PACKAGE_PHYTIUM_STANDALONE_CPU_NAME，
 以及configs/openamp_free_rtos.config中的变量BR2_PACKAGE_PHYTIUM_FREE_RTOS_CPU_NAME，支持的值有”e2000q”, “phytiumpi”, “d2000”, “ft2004”。  
 （2）使用phytium_debian_defconfig、phytium_ubuntu_defconfig或phytium_defconfig作为基础配置项，合并支持openamp的配置：  
@@ -331,6 +342,18 @@ phytium-linux-buildroot默认使用外部工具链（预先构建好的交叉编
 `$ ./support/kconfig/merge_config.sh configs/phytium_xxx_defconfig configs/toolchain_buildroot.config`  
 （2）编译  
 `$ make`  
+
+### 支持weston+qlauncher
+Wayland是一个用于替代X Window System（通常简称为X）的计算机显示服务器通信协议，旨在提供更现代、简化和高性能的图形用户界面（GUI）体验。  
+Weston作为Wayland协议的一个示例实现，主要目的是作为Wayland协议的参考实现，但它的设计允许它运行在不同的图形环境中，包括传统的X11环境。  
+weston.config实现了weston+qlauncher的简单桌面，显示服务默认使用Weston drm后端，并提供了一个简单的qt launcher应用。  
+如果需要使用weston+qlauncher功能，请使用不带桌面的配置项phytium_xxx_defconfig，合并weston.config配置项：  
+`./support/kconfig/merge_config.sh configs/phytium_xxx_defconfig configs/weston.config`  
+其中，phytium_xxx_defconfig可以是phytium_debian_defconfig或者phytium_ubuntu_defconfig。  
+（2）编译  
+`$ make`  
+（3）镜像的输出位置  
+生成的根文件系统、内核、sdcard.img 镜像位于output/images目录。  
 
 ## 清理编译结果
 （1）`$ make clean`  
@@ -526,3 +549,21 @@ board/phytium/common/debian-package-installer
 3. 在Ubuntu或Debian上安装完cpufreq-utils，CPU调频模式不再是performance。  
 安装了cpufreq-utils以后，会同时安装一个/etc/init.d/cpufrequtils脚本，这个脚本在启动后会将cpufreq的模式设置为ondemand动态调频。
 可以把这个脚本改一下：将ENABLE改为false，便不会修改cpufreq策略，或者将GOVERNOR=“performance”。  
+4. 在Ubuntu20.04或Debian11主机系统编译Ubuntu22.04报错
+```
+E: No such script: /usr/share/debootstrap/scripts/jammy
+installing for second-stage ...
+chroot: failed to runcommand '/debootstrap/debootstrap': No such file or directory
+```
+报错原因是安装的debootstrap软件包版本缺少/usr/share/debootstrap/scripts/jammy文件，需要重新安装debootstrap。  
+对于Ubuntu20.04主机系统，需要卸载重新安装debootstrap：
+```
+$ sudo apt --purge remove debootstrap
+$ sudo apt update
+$ sudo apt install debootstrap
+```
+对于Debian11主机系统，需要从Debian11 backports源安装debootstrap：
+```
+$ sudo apt update
+$ sudo apt install -t bullseye-backports debootstrap
+```

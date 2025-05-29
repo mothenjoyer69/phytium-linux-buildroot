@@ -15,6 +15,7 @@ do_distrorfs_second_stage() {
     echo "4." $4
     echo "5." $5
     echo "6." $6
+    echo "7." $7
     if [ ! -d /home/user ]; then
     	useradd -m -d /home/user -s /bin/bash user
     	gpasswd -a user sudo
@@ -50,7 +51,7 @@ do_distrorfs_second_stage() {
 
     export LC_ALL=C LANGUAGE=C LANG=C
 
-    echo installing base packages: $pkglist
+    echo installing base packages
     for pkg in $additional_base_packages_list; do
 	echo Installing $pkg ...
 	DEBIAN_FRONTEND=noninteractive apt-get -y -o Dpkg::Options::="--force-confdef" -o Dpkg::Options::="--force-confold" install $pkg || exit 1
@@ -61,15 +62,25 @@ do_distrorfs_second_stage() {
 
     echo installed additional packages.
     if [ $6 = desktop ]; then
-	for pkg in task-xfce-desktop; do
-                DEBIAN_FRONTEND=noninteractive apt -y install $pkg || true
-	done
+	if [ $7 = xfce4 ]; then
+		DEBIAN_FRONTEND=noninteractive apt -y install task-xfce-desktop || true
+	elif [ $7 = gnome ]; then
+		DEBIAN_FRONTEND=noninteractive apt -y install task-gnome-desktop || true
+		sudo -u Debian-gdm dbus-launch gsettings set org.gnome.settings-daemon.plugins.power sleep-inactive-ac-type 'nothing' || true
+		sed -i '$a ExecStartPre=/usr/lib/gdm3/gdm-wait-for-drm' /lib/systemd/system/gdm.service || true
+	fi
 	usermod -a -G video,render,audio user
 
 	#cups disable TLSv1.0 and TLSv1.1
         if [ -f /etc/cups/cupsd.conf ]; then
                 echo "SSLOptions MinTLS1.2" >> /etc/cups/cupsd.conf
-	fi	
+	fi
+    elif [ $6 = weston ]; then
+    	echo installing weston packages list packages
+        for pkg in $additonal_weston_qlauncher_packages_list; do
+                echo Installing $pkg ...
+                DEBIAN_FRONTEND=noninteractive apt-get -y -o Dpkg::Options::="--force-confdef" -o Dpkg::Options::="--force-confold" install $pkg || exit 1
+        done	    
     fi
 
     if dpkg -s openssh-server &> /dev/null; then
@@ -117,5 +128,5 @@ do_distrorfs_second_stage() {
     rm -f packagelist
 }
 
-do_distrorfs_second_stage $1 $2 $3 $4 $5 $6
+do_distrorfs_second_stage $1 $2 $3 $4 $5 $6 $7
 # end second stage installing
