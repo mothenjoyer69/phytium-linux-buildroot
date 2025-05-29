@@ -1,7 +1,7 @@
 # additional packages list for SDK main userland gathered from main repo
 additional_full_packages_list=" "
 
-additional_desktop_packages_list="network-manager-gnome xfce4-screenshooter adwaita-icon-theme-full libxmuu-dev libxrender-dev libxft-dev"
+additional_desktop_packages_list="network-manager-gnome adwaita-icon-theme-full libxmuu-dev libxrender-dev libxft-dev"
 
 additonal_weston_qlauncher_packages_list="xwayland weston qtbase5-dev qtbase5-dev-tools qtwayland5 libqt5serialport5 libqt5serialport5-dev qtwebengine5-* libqt5webengine5"
 

@@ -92,6 +92,26 @@ config BR2_PACKAGE_ROOTFS_DESKTOP
 	help
           Ubuntu or Debian desktop.
 
+if BR2_PACKAGE_ROOTFS_DESKTOP
+
+choice
+	prompt "Choose desktop environment"
+	default BR2_PACKAGE_XFCE
+
+config BR2_PACKAGE_XFCE
+	bool "Xfce desktop environment"
+	help
+	  Install Xfce desktop environment.
+
+config BR2_PACKAGE_GNOME
+	bool "GNOME desktop environment"
+	help
+          Install GNOME desktop environment.
+
+endchoice
+
+endif
+
 config BR2_TARGET_GENERIC_HOSTNAME
         string "System hostname"
         default "buildroot"
