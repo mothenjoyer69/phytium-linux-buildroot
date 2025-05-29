@@ -60,6 +60,8 @@ do_distrorfs_second_stage() {
     dpkg -l | grep linux-headers | cut -d ' ' -f3 | xargs dpkg --purge
     dpkg -l | grep linux-kbuild | cut -d ' ' -f3 | xargs dpkg --purge
 
+    test -f /dev/pts/ptmx || mount -t devpts devpts /dev/pts
+
     echo installed additional packages.
     if [ $6 = desktop ]; then
 	if [ $7 = xfce4 ]; then
