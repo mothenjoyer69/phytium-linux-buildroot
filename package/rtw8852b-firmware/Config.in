@@ -1,0 +1,4 @@
+config BR2_PACKAGE_RTW8852B_FIRMWARE
+	bool "rtw8852b-firmware"
+	help
+	  rtw8852b firmware for bluetooth and wifi devices. 
