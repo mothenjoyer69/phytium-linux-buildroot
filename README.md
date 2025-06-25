@@ -55,6 +55,7 @@ config文件是功能扩展配置文件，具体的文件及功能如下：
 |------------------------|--------|
 | linux_xxx.config | 内核配置文件，含有linux 6.6 rt内核版本 |
 | desktop.config | XFCE桌面 |
+| desktop_gnome.config | GNOME桌面 |
 | e2000_optee.config | Phytium-optee |
 | xenomai_xxx.config | cobalt_6.6、mercury_6.6 |
 | ethercat.config | ethercat |
@@ -71,8 +72,8 @@ config文件是功能扩展配置文件，具体的文件及功能如下：
 defconfig可以和config文件进行组合，用以扩展特定的功能，defconfig与config的组合关系如下：
 | deconfig | config |
 |------------------------|--------|
-| phytium_ubuntu_defconfig | linux_xxx.config、desktop.config、e2000_optee.config、xenomai_xxx.config、ethercat.config、jailhouse.config、x100.config、openamp_xxx.config、initramfs.config、kernel_debug.config、host_arm64.config、toolchain_buildroot.config、amdgpu.config、weston.config |
-| phytium_debian_defconfig | linux_xxx.config、desktop.config、e2000_optee.config、xenomai_xxx.config、ethercat.config、jailhouse.config、x100.config、openamp_xxx.config、initramfs.config、host_arm64.config、toolchain_buildroot.config、amdgpu.config、weston.config |
+| phytium_ubuntu_defconfig | linux_xxx.config、desktop.config、desktop_gnome.config、e2000_optee.config、xenomai_xxx.config、ethercat.config、jailhouse.config、x100.config、openamp_xxx.config、initramfs.config、kernel_debug.config、host_arm64.config、toolchain_buildroot.config、amdgpu.config、weston.config |
+| phytium_debian_defconfig | linux_xxx.config、desktop.config、desktop_gnome.config、e2000_optee.config、xenomai_xxx.config、ethercat.config、jailhouse.config、x100.config、openamp_xxx.config、initramfs.config、host_arm64.config、toolchain_buildroot.config、amdgpu.config、weston.config |
 | phytium_defconfig | linux_xxx.config、e2000_optee.config、xenomai_xxx.config、ethercat.config、jailhouse.config、openamp_xxx.config、host_arm64.config、toolchain_buildroot.config |
 
 # 编译文件系统
@@ -120,6 +121,15 @@ defconfig中的内核版本默认是linux 6.6。我们支持在编译文件系�
 `$ make`  
 （3）镜像的输出位置  
 生成的根文件系统、内核位于output/images 目录。  
+
+### 支持GNOME桌面
+（1）使用phytium_debian_defconfig或phytium_ubuntu_defconfig作为基础配置项，合并支持desktop_gnome的配置：  
+`$ ./support/kconfig/merge_config.sh configs/phytium_xxx_defconfig configs/desktop_gnome.config`  
+注意：X100驱动不支持GNOME桌面，不要将desktop_gnome.config和x100.config合并使用。  
+（2）编译  
+`$ make`  
+（3）镜像的输出位置  
+生成的根文件系统、内核位于output/images 目录。 
 
 ### 支持Phytium-optee
 Phytium-optee只支持E2000开发板，关于Phytium-optee的信息请参考：`https://gitee.com/phytium_embedded/phytium-optee`  
