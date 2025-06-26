@@ -208,13 +208,15 @@ pyjailhouse安装到/usr/lib/python3.11/site-packages，
 关于jailhouse的使用方法等更多信息，请参考`https://gitee.com/phytium_embedded/phytium-jailhouse/blob/master/Readme.md`  
 
 ### 支持X100
+X100是飞腾公司的套片产品，有显卡功能，经常和D2000等CPU共同使用。  
 在Ubuntu和Debian系统中安装了linux-headers和dkms，从而支持使用dkms来构建内核模块。  
-在配置及编译文件系统时，需要合并x100.config：  
+在配置及编译文件系统时，需要合并x100.config及desktop.config：  
 ```
 $ ./support/kconfig/merge_config.sh configs/phytium_xxx_defconfig configs/desktop.config configs/x100.config
 $ make
 ```
-系统启动后，可以使用dpkg命令安装X100的deb包。  
+系统启动后，可以安装deb包来启用X100的GPU，VPU等功能。  
+deb包请咨询 linan1284@phytium.com.cn 获取。  
 
 ### 支持AMD显卡
 编译Ubuntu和Debian系统时，支持合并amdgpu.config配置项，以达到支持AMD显卡的目的。为避免显示冲突，启用该配置项时，会禁止DC显示和VPU功能。  
