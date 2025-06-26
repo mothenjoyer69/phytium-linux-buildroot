@@ -77,6 +77,12 @@ do_distrorfs_second_stage() {
         if [ -f /etc/cups/cupsd.conf ]; then
                 echo "SSLOptions MinTLS1.2" >> /etc/cups/cupsd.conf
         fi
+
+	echo installing desktop packages
+	for pkg in $additional_debian_desktop_packages_list; do
+		echo Installing $pkg ...
+		DEBIAN_FRONTEND=noninteractive apt-get -y -o Dpkg::Options::="--force-confdef" -o Dpkg::Options::="--force-confold" install $pkg || exit 1
+	done
     elif [ $6 = weston ]; then
 	echo installing weston packages list packages
         for pkg in $additonal_weston_qlauncher_packages_list; do
