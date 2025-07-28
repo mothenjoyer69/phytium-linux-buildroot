@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-PHYUBOOT_VERSION = 450cf1800670422e9a39b1589f2d1257ccb6ad24
+PHYUBOOT_VERSION = 402260a60037ae9cae97a0142f17604ac0359967
 PHYUBOOT_SITE = https://gitee.com/phytium_embedded/phytium-rogue-umlibs.git
 PHYUBOOT_SITE_METHOD = git
 
